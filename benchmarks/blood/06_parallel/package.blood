@@ -1,0 +1,5 @@
+Package {
+    name: "b06_parallel"
+    version: "0.1.0"
+    entry: "b06_parallel.main"
+}

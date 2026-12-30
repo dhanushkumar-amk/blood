@@ -1,0 +1,5 @@
+Package {
+    name: "b01_primes"
+    version: "0.1.0"
+    entry: "b01_primes.main"
+}

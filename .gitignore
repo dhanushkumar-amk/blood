@@ -1,0 +1,14 @@
+# Blood caches and build outputs
+.blood/
+*.exe
+*.dll
+*.pdb
+*.lib
+*.exp
+*.o
+*.obj
+
+# Generated benchmark data and binaries
+benchmarks/data/
+benchmarks/bin/
+*.txt.tmp

@@ -1,0 +1,33 @@
+namespace b01_primes
+
+pub fn count_primes(n: u64) -> u64 {
+    if n < 2 { return 0 }
+    let is_prime = Vec.filled<u8>(n + 1, 1u8)
+    is_prime[0] = 0u8
+    is_prime[1] = 0u8
+    let i: u64 = 2
+    while i * i <= n {
+        if is_prime[i] == 1u8 {
+            let j: u64 = i * i
+            while j <= n {
+                is_prime[j] = 0u8
+                j += i
+            }
+        }
+        i += 1
+    }
+    let count: u64 = 0
+    for k in 2..=n {
+        if is_prime[k] == 1u8 {
+            count += 1
+        }
+    }
+    count
+}
+
+pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let args = std.os.args()
+    let n: u64 = if args.len() > 0 { std.num.parse_u64(args[0])? } else { 10000000 }
+    let count = count_primes(n)
+    std.sys.Stdio.write_out("$count\n")?
+}

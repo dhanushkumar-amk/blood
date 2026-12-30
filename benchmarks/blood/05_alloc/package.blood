@@ -1,0 +1,5 @@
+Package {
+    name: "b05_alloc"
+    version: "0.1.0"
+    entry: "b05_alloc.main"
+}

@@ -1,0 +1,44 @@
+namespace b05_alloc
+
+pub struct Node {
+    a: u64
+    b: u64
+    c: u64
+    d: u64
+}
+
+@overflow(wrap)
+pub fn run_alloc(n: u64) -> u64 fails { std.NotFound } {
+    let ring_size: u64 = 1024
+    let ring: Vec<Box<Node>> = Vec.with_capacity<Box<Node>>(ring_size)
+    for i in 0..ring_size {
+        ring.push(Box.new(Node { a: i, b: i + 1, c: i + 2, d: i + 3 }))
+    }
+
+    let sum: u64 = 0
+    for i in 0..n {
+        let idx = i & 1023u64
+        let next_node = Box.new(Node {
+            a: std.u64.black_box(i),
+            b: i * 3,
+            c: i ^ sum,
+            d: i + 7,
+        })
+        let old = Vec.replace(mut ring, idx, move next_node)?
+        let inner = Box.into_inner(move old)
+        sum = sum + std.u64.black_box(inner.a + inner.d)
+    }
+
+    for i in 0..ring_size {
+        let v = ring[i].view()
+        sum = sum + v.a
+    }
+    sum
+}
+
+pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, std.NotFound } {
+    let args = std.os.args()
+    let n: u64 = if args.len() > 0 { std.num.parse_u64(args[0])? } else { 10000000 }
+    let sum = run_alloc(n)?
+    std.sys.Stdio.write_out("$sum\n")?
+}

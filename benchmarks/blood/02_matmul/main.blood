@@ -1,0 +1,41 @@
+namespace b02_matmul
+
+pub fn run_matmul(n: u64) -> f64 {
+    let total = n * n
+    let a = Vec.filled<f64>(total, 0.0)
+    let b = Vec.filled<f64>(total, 0.0)
+    let c = Vec.filled<f64>(total, 0.0)
+
+    for i in 0..n {
+        let row = i * n
+        for j in 0..n {
+            a[row + j] = ((i * 131 + j * 17) % 100).to_f64() / 10.0
+            b[row + j] = ((i * 7 + j * 251) % 100).to_f64() / 10.0
+        }
+    }
+
+    for i in 0..n {
+        let a_row = i * n
+        for k in 0..n {
+            let aik = a[a_row + k]
+            let b_row = k * n
+            for j in 0..n {
+                c[a_row + j] = c[a_row + j] + aik * b[b_row + j]
+            }
+        }
+    }
+
+    let sum: f64 = c[0] + c[total - 1]
+    for i in 0..n {
+        sum = sum + c[i * n + i]
+    }
+    sum
+}
+
+pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let args = std.os.args()
+    let n: u64 = if args.len() > 0 { std.num.parse_u64(args[0])? } else { 1000 }
+    let checksum = run_matmul(n)
+    let out = std.text.fmt_f64_fixed(checksum, 6u64)
+    std.sys.Stdio.write_out("$out\n")?
+}

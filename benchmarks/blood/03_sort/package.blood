@@ -1,0 +1,5 @@
+Package {
+    name: "b03_sort"
+    version: "0.1.0"
+    entry: "b03_sort.main"
+}

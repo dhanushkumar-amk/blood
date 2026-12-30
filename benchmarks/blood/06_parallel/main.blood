@@ -1,0 +1,55 @@
+namespace b06_parallel
+
+@derive(Copy)
+pub struct Range {
+    start: u64
+    end: u64
+}
+
+priv fn is_prime(x: u64) -> bool {
+    if x < 2 { return false }
+    if x == 2 { return true }
+    if x % 2 == 0 { return false }
+    let d: u64 = 3
+    while d * d <= x {
+        if x % d == 0 { return false }
+        d += 2
+    }
+    true
+}
+
+priv fn count_range(r: Range) -> u64 {
+    let count: u64 = 0
+    for x in r.start..r.end {
+        if is_prime(x) {
+            count += 1
+        }
+    }
+    count
+}
+
+pub fn run_parallel(n: u64) -> u64 needs { std.tasks.Tasks } {
+    let chunk_size: u64 = 4096
+    let chunks: Vec<Range> = []
+    let s: u64 = 2
+    while s <= n {
+        let e = std.num.min(s + chunk_size, n + 1)
+        chunks.push(Range { start: s, end: e })
+        s = e
+    }
+    let partial = std.tasks.par_map_dynamic(chunks, 1u64) { r => count_range(r) }
+    let total: u64 = 0
+    for i in 0..partial.len() {
+        total += partial[i]
+    }
+    total
+}
+
+pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let args = std.os.args()
+    let n: u64 = if args.len() > 0 { std.num.parse_u64(args[0])? } else { 2000000 }
+    let total = provide { std.tasks.PoolTasks } {
+        run_parallel(n)
+    }
+    std.sys.Stdio.write_out("$total\n")?
+}

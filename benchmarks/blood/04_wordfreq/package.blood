@@ -1,0 +1,6 @@
+Package {
+    name: "b04_wordfreq"
+    version: "0.1.0"
+    entry: "b04_wordfreq.main"
+    ffi: Ffi {}
+}
