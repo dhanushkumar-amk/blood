@@ -1,0 +1,27 @@
+// Program 7: Largest of three numbers
+namespace largest_of_three
+
+// Compares three numbers and returns the largest one.
+pub fn largest(a: i64, b: i64, c: i64) -> i64 {
+    if a >= b && a >= c {
+        a
+    } else if b >= a && b >= c {
+        b
+    } else {
+        c
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let a: i64 = 14
+    let b: i64 = 29
+    let c: i64 = 9
+    std.sys.Stdio.write_out("Largest of $a, $b, $c is ${largest(a, b, c)}\n")?
+}
+
+test "finds largest in every position" {
+    assert largest(9, 4, 2) == 9
+    assert largest(4, 15, 2) == 15
+    assert largest(4, 2, 20) == 20
+    assert largest(-5, -2, -9) == -2
+}

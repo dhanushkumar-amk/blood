@@ -1,0 +1,5 @@
+Package {
+    name: "reverse_string"
+    version: "0.1.0"
+    entry: "reverse_string.main"
+}

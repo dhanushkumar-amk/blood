@@ -1,0 +1,5 @@
+Package {
+    name: "largest_of_three"
+    version: "0.1.0"
+    entry: "largest_of_three.main"
+}

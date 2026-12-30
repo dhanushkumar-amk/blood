@@ -1,0 +1,5 @@
+Package {
+    name: "variables_and_types"
+    version: "0.1.0"
+    entry: "variables_and_types.main"
+}

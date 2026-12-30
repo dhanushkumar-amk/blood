@@ -1,0 +1,40 @@
+// Program 2: Variables and data types
+namespace variables_and_types
+
+// Helper to turn a bool into readable text.
+pub fn bool_text(flag: bool) -> str {
+    if flag { "true" } else { "false" }
+}
+
+// Builds a summary of Blood's basic data types.
+pub fn describe_values() -> str {
+    // `let` variables can be reassigned in Blood (there is no `let mut`).
+    let name: str = "Blood"          // text (UTF-8 string)
+    let count: u64 = 42              // unsigned whole number (0 or bigger)
+    let temp: i64 = -5               // signed whole number (can be negative)
+    let pi: f64 = 3.14               // decimal (floating-point) number
+    let active: bool = true          // true or false
+    let letter: u8 = 'A'             // character literal stored as its ASCII code (65)
+
+    // Update a variable to show it is mutable.
+    count += 1
+
+    // Format the float to 2 decimal places for clean output.
+    let pi_text = std.text.fmt_f64_fixed(pi, 2u64)
+
+    "name: $name\ncount: $count\ntemp: $temp\npi: $pi_text\nactive: ${bool_text(active)}\nletter code: $letter\n"
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(describe_values())?
+}
+
+test "describes basic types" {
+    let text = describe_values()
+    assert text.contains("name: Blood")
+    assert text.contains("count: 43")
+    assert text.contains("temp: -5")
+    assert text.contains("pi: 3.14")
+    assert text.contains("active: true")
+    assert text.contains("letter code: 65")
+}

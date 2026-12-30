@@ -1,0 +1,5 @@
+Package {
+    name: "print_1_to_10"
+    version: "0.1.0"
+    entry: "print_1_to_10.main"
+}

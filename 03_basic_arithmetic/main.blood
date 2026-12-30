@@ -1,0 +1,35 @@
+// Program 3: Add, subtract, multiply, and divide two numbers
+namespace basic_arithmetic
+
+pub fn add(a: i64, b: i64) -> i64 { a + b }
+pub fn subtract(a: i64, b: i64) -> i64 { a - b }
+pub fn multiply(a: i64, b: i64) -> i64 { a * b }
+
+// Returns `.None` if `b` is 0 so the program never crashes on divide-by-zero.
+pub fn divide(a: i64, b: i64) -> Option<i64> {
+    if b == 0 {
+        .None
+    } else {
+        .Some(a / b)
+    }
+}
+
+pub fn report(a: i64, b: i64) -> str {
+    let div_text = match divide(a, b) {
+        .Some(q) => "$q"
+        .None => "cannot divide by zero"
+    }
+    "$a + $b = ${add(a, b)}\n$a - $b = ${subtract(a, b)}\n$a * $b = ${multiply(a, b)}\n$a / $b = $div_text\n"
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(report(20, 4))?
+}
+
+test "arithmetic operations" {
+    assert add(20, 4) == 24
+    assert subtract(20, 4) == 16
+    assert multiply(20, 4) == 80
+    assert divide(20, 4) == .Some(5)
+    assert divide(20, 0) == .None
+}

@@ -1,0 +1,5 @@
+Package {
+    name: "even_or_odd"
+    version: "0.1.0"
+    entry: "even_or_odd.main"
+}

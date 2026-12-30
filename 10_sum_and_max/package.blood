@@ -1,0 +1,5 @@
+Package {
+    name: "sum_and_max"
+    version: "0.1.0"
+    entry: "sum_and_max.main"
+}

@@ -1,0 +1,5 @@
+Package {
+    name: "basic_arithmetic"
+    version: "0.1.0"
+    entry: "basic_arithmetic.main"
+}

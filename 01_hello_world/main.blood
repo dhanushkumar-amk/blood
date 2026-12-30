@@ -1,0 +1,17 @@
+// Program 1: Hello World
+namespace hello_world
+
+// Returns the greeting message as a string.
+pub fn greet() -> str {
+    "Hello, World!\n"
+}
+
+// Program entry point. `needs { std.sys.Stdio }` allows printing to the screen.
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(greet())?
+}
+
+// Check that `greet` returns the expected text.
+test "says hello world" {
+    assert greet() == "Hello, World!\n"
+}

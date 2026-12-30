@@ -1,0 +1,19 @@
+// Program 6: Multiplication table
+namespace multiplication_table
+
+// Builds the multiplication table for `n` from 1 up to `limit`.
+pub fn table(n: u64, limit: u64) -> str {
+    let out = ""
+    for i in 1..=limit {
+        out.push("$n x $i = ${n * i}\n")
+    }
+    out
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(table(5, 10))?
+}
+
+test "table for 5 up to 3" {
+    assert table(5, 3) == "5 x 1 = 5\n5 x 2 = 10\n5 x 3 = 15\n"
+}

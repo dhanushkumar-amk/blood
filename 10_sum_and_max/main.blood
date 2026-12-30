@@ -1,0 +1,45 @@
+// Program 10: Sum and maximum of a list
+namespace sum_and_max
+
+// Adds every number in the list. Returns 0 for an empty list.
+pub fn sum(nums: Vec<i64>) -> i64 {
+    let total: i64 = 0
+    for i in 0..nums.len() {
+        total += nums[i]
+    }
+    total
+}
+
+// Finds the largest number in the list. Returns `.None` if the list is empty.
+pub fn max_value(nums: Vec<i64>) -> Option<i64> {
+    if nums.len() == 0 {
+        return .None
+    }
+    let best: i64 = nums[0]
+    for i in 1..nums.len() {
+        if nums[i] > best {
+            best = nums[i]
+        }
+    }
+    .Some(best)
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let nums: Vec<i64> = [12, 4, 27, 8, 19]
+    let total = sum(nums)
+    let biggest = match max_value(nums) {
+        .Some(v) => "$v"
+        .None => "none"
+    }
+    std.sys.Stdio.write_out("Sum: $total\nMax: $biggest\n")?
+}
+
+test "sum and max of numbers" {
+    let nums: Vec<i64> = [12, 4, 27, 8, 19]
+    assert sum(nums) == 70
+    assert max_value(nums) == .Some(27)
+
+    let empty: Vec<i64> = []
+    assert sum(empty) == 0
+    assert max_value(empty) == .None
+}

@@ -1,0 +1,30 @@
+// Program 9: Reverse a string (UTF-8 safe)
+namespace reverse_string
+
+// Splits the string into Unicode characters (`std.text.Char`) and writes them backward.
+pub fn reverse(text: str) -> str {
+    let chars: Vec<std.text.Char> = []
+    for c in text.chars() {
+        chars.push(c)
+    }
+
+    let out = std.text.Builder.with_capacity(text.len())
+    loop (i: u64 = chars.len()) {
+        if i == 0 { break }
+        out.push_char(chars[i - 1])
+        continue(i - 1)
+    }
+    out.finish()
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let word = "blood"
+    std.sys.Stdio.write_out("$word -> ${reverse(word)}\n")?
+}
+
+test "reverses ascii and unicode strings" {
+    assert reverse("blood") == "doolb"
+    assert reverse("café") == "éfac"
+    assert reverse("") == ""
+    assert reverse("a") == "a"
+}
