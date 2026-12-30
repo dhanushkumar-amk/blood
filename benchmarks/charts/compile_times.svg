@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="730" viewBox="0 0 860 730">
+<defs><style>
+  .title { font: 700 18px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .sub { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .glabel { font: 600 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .vlabel { font: 500 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; }
+  .tick { font: 400 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .leg { font: 500 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+</style></defs>
+<rect x="0.5" y="0.5" width="859" height="729" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="30" class="title">Clean Release Compile Time — Blood vs Rust (lower is better)</text>
+<text x="24" y="48" class="sub">BLOOD_CPU=native BLOOD_OBJ_CACHE=0 blood build --release --opt 3 --lto thin vs rustc -C opt-level=3 -C lto=thin -C target-cpu=native</text>
+<rect x="24" y="60" width="12" height="12" rx="3" fill="#d93848"/>
+<text x="41" y="70" class="leg">Blood 0.0.28</text>
+<rect x="147.6" y="60" width="12" height="12" rx="3" fill="#3b82f6"/>
+<text x="164.6" y="70" class="leg">Rust 1.101.0</text>
+<line x1="195.0" y1="86" x2="195.0" y2="692" stroke="#eaeef2" stroke-width="1"/>
+<text x="195.0" y="712" text-anchor="middle" class="tick">0.00s</text>
+<line x1="310.0" y1="86" x2="310.0" y2="692" stroke="#eaeef2" stroke-width="1"/>
+<text x="310.0" y="712" text-anchor="middle" class="tick">1.15s</text>
+<line x1="425.0" y1="86" x2="425.0" y2="692" stroke="#eaeef2" stroke-width="1"/>
+<text x="425.0" y="712" text-anchor="middle" class="tick">2.31s</text>
+<line x1="540.0" y1="86" x2="540.0" y2="692" stroke="#eaeef2" stroke-width="1"/>
+<text x="540.0" y="712" text-anchor="middle" class="tick">3.46s</text>
+<line x1="655.0" y1="86" x2="655.0" y2="692" stroke="#eaeef2" stroke-width="1"/>
+<text x="655.0" y="712" text-anchor="middle" class="tick">4.61s</text>
+<line x1="770.0" y1="86" x2="770.0" y2="692" stroke="#eaeef2" stroke-width="1"/>
+<text x="770.0" y="712" text-anchor="middle" class="tick">5.76s</text>
+<text x="183" y="114.0" text-anchor="end" class="glabel">01 Primes</text>
+<rect x="195" y="92.0" width="85.8" height="16" rx="3" fill="#d93848"/>
+<text x="286.8" y="104.0" class="vlabel">0.860s</text>
+<rect x="195" y="112.0" width="374.9" height="16" rx="3" fill="#3b82f6"/>
+<text x="575.9" y="124.0" class="vlabel">3.757s</text>
+<text x="183" y="170.0" text-anchor="end" class="glabel">02 MatMul</text>
+<rect x="195" y="148.0" width="25.2" height="16" rx="3" fill="#d93848"/>
+<text x="226.2" y="160.0" class="vlabel">0.253s</text>
+<rect x="195" y="168.0" width="513.4" height="16" rx="3" fill="#3b82f6"/>
+<text x="714.4" y="180.0" class="vlabel">5.146s</text>
+<text x="183" y="226.0" text-anchor="end" class="glabel">03 Sort</text>
+<rect x="195" y="204.0" width="42.2" height="16" rx="3" fill="#d93848"/>
+<text x="243.2" y="216.0" class="vlabel">0.423s</text>
+<rect x="195" y="224.0" width="453.3" height="16" rx="3" fill="#3b82f6"/>
+<text x="654.3" y="236.0" class="vlabel">4.543s</text>
+<text x="183" y="282.0" text-anchor="end" class="glabel">04 WordFreq</text>
+<rect x="195" y="260.0" width="29.6" height="16" rx="3" fill="#d93848"/>
+<text x="230.6" y="272.0" class="vlabel">0.296s</text>
+<rect x="195" y="280.0" width="482.2" height="16" rx="3" fill="#3b82f6"/>
+<text x="683.2" y="292.0" class="vlabel">4.833s</text>
+<text x="183" y="338.0" text-anchor="end" class="glabel">05 Alloc</text>
+<rect x="195" y="316.0" width="25.7" height="16" rx="3" fill="#d93848"/>
+<text x="226.7" y="328.0" class="vlabel">0.257s</text>
+<rect x="195" y="336.0" width="337.7" height="16" rx="3" fill="#3b82f6"/>
+<text x="538.7" y="348.0" class="vlabel">3.384s</text>
+<text x="183" y="394.0" text-anchor="end" class="glabel">06 Parallel</text>
+<rect x="195" y="372.0" width="64.1" height="16" rx="3" fill="#d93848"/>
+<text x="265.1" y="384.0" class="vlabel">0.643s</text>
+<rect x="195" y="392.0" width="475.5" height="16" rx="3" fill="#3b82f6"/>
+<text x="676.5" y="404.0" class="vlabel">4.766s</text>
+<text x="183" y="450.0" text-anchor="end" class="glabel">07 SecureWF</text>
+<rect x="195" y="428.0" width="47.0" height="16" rx="3" fill="#d93848"/>
+<text x="248.0" y="440.0" class="vlabel">0.471s</text>
+<rect x="195" y="448.0" width="394.5" height="16" rx="3" fill="#3b82f6"/>
+<text x="595.5" y="460.0" class="vlabel">3.954s</text>
+<text x="183" y="506.0" text-anchor="end" class="glabel">08 CSV</text>
+<rect x="195" y="484.0" width="27.5" height="16" rx="3" fill="#d93848"/>
+<text x="228.5" y="496.0" class="vlabel">0.276s</text>
+<rect x="195" y="504.0" width="400.7" height="16" rx="3" fill="#3b82f6"/>
+<text x="601.7" y="516.0" class="vlabel">4.016s</text>
+<text x="183" y="562.0" text-anchor="end" class="glabel">09 Log</text>
+<rect x="195" y="540.0" width="30.2" height="16" rx="3" fill="#d93848"/>
+<text x="231.2" y="552.0" class="vlabel">0.303s</text>
+<rect x="195" y="560.0" width="397.0" height="16" rx="3" fill="#3b82f6"/>
+<text x="598.0" y="572.0" class="vlabel">3.979s</text>
+<text x="183" y="618.0" text-anchor="end" class="glabel">10 SHA-256</text>
+<rect x="195" y="596.0" width="28.9" height="16" rx="3" fill="#d93848"/>
+<text x="229.9" y="608.0" class="vlabel">0.289s</text>
+<rect x="195" y="616.0" width="391.1" height="16" rx="3" fill="#3b82f6"/>
+<text x="592.1" y="628.0" class="vlabel">3.920s</text>
+<text x="183" y="674.0" text-anchor="end" class="glabel">11 HTTP</text>
+<rect x="195" y="652.0" width="25.7" height="16" rx="3" fill="#d93848"/>
+<text x="226.7" y="664.0" class="vlabel">0.258s</text>
+<rect x="195" y="672.0" width="325.9" height="16" rx="3" fill="#3b82f6"/>
+<text x="526.9" y="684.0" class="vlabel">3.266s</text>
+</svg>

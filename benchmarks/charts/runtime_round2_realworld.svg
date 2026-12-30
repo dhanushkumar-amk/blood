@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="454" viewBox="0 0 860 454">
+<defs><style>
+  .title { font: 700 18px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .sub { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .glabel { font: 600 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .vlabel { font: 500 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; }
+  .tick { font: 400 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .leg { font: 500 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+</style></defs>
+<rect x="0.5" y="0.5" width="859" height="453" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="30" class="title">Round 2: Real-World Workloads — Blood vs Rust (lower is better)</text>
+<text x="24" y="48" class="sub">Includes idiomatic Cargo crates: csv 1.4.0 (08), memchr 2.8.4 (09), httparse 1.10.1 (11) · 1 warmup + 10 interleaved runs</text>
+<rect x="24" y="60" width="12" height="12" rx="3" fill="#d93848"/>
+<text x="41" y="70" class="leg">Blood 0.0.28</text>
+<rect x="147.6" y="60" width="12" height="12" rx="3" fill="#3b82f6"/>
+<text x="164.6" y="70" class="leg">Rust 1.101.0</text>
+<rect x="271.2" y="60" width="12" height="12" rx="3" fill="#0ea5a4"/>
+<text x="288.2" y="70" class="leg">Rust (idiomatic crate)</text>
+<line x1="195.0" y1="86" x2="195.0" y2="416" stroke="#eaeef2" stroke-width="1"/>
+<text x="195.0" y="436" text-anchor="middle" class="tick">0.00s</text>
+<line x1="310.0" y1="86" x2="310.0" y2="416" stroke="#eaeef2" stroke-width="1"/>
+<text x="310.0" y="436" text-anchor="middle" class="tick">0.78s</text>
+<line x1="425.0" y1="86" x2="425.0" y2="416" stroke="#eaeef2" stroke-width="1"/>
+<text x="425.0" y="436" text-anchor="middle" class="tick">1.55s</text>
+<line x1="540.0" y1="86" x2="540.0" y2="416" stroke="#eaeef2" stroke-width="1"/>
+<text x="540.0" y="436" text-anchor="middle" class="tick">2.33s</text>
+<line x1="655.0" y1="86" x2="655.0" y2="416" stroke="#eaeef2" stroke-width="1"/>
+<text x="655.0" y="436" text-anchor="middle" class="tick">3.10s</text>
+<line x1="770.0" y1="86" x2="770.0" y2="416" stroke="#eaeef2" stroke-width="1"/>
+<text x="770.0" y="436" text-anchor="middle" class="tick">3.88s</text>
+<text x="183" y="114.0" text-anchor="end" class="glabel">07 WordFreq SipHash</text>
+<rect x="195" y="92.0" width="324.5" height="16" rx="3" fill="#d93848"/>
+<text x="525.5" y="104.0" class="vlabel">2.1886s</text>
+<rect x="195" y="112.0" width="349.6" height="16" rx="3" fill="#3b82f6"/>
+<text x="550.6" y="124.0" class="vlabel">2.3574s</text>
+<text x="183" y="180.0" text-anchor="end" class="glabel">08 CSV 2M rows</text>
+<rect x="195" y="148.0" width="27.7" height="16" rx="3" fill="#d93848"/>
+<text x="228.7" y="160.0" class="vlabel">0.1871s</text>
+<rect x="195" y="168.0" width="30.3" height="16" rx="3" fill="#3b82f6"/>
+<text x="231.3" y="180.0" class="vlabel">0.2044s</text>
+<rect x="195" y="188.0" width="39.0" height="16" rx="3" fill="#0ea5a4"/>
+<text x="240.0" y="200.0" class="vlabel">0.2632s</text>
+<text x="183" y="256.0" text-anchor="end" class="glabel">09 Log 2M lines</text>
+<rect x="195" y="224.0" width="18.0" height="16" rx="3" fill="#d93848"/>
+<text x="219.0" y="236.0" class="vlabel">0.1215s</text>
+<rect x="195" y="244.0" width="34.0" height="16" rx="3" fill="#3b82f6"/>
+<text x="235.0" y="256.0" class="vlabel">0.2292s</text>
+<rect x="195" y="264.0" width="20.5" height="16" rx="3" fill="#0ea5a4"/>
+<text x="221.5" y="276.0" class="vlabel">0.1382s</text>
+<text x="183" y="322.0" text-anchor="end" class="glabel">10 SHA-256 500 MiB</text>
+<rect x="195" y="300.0" width="513.4" height="16" rx="3" fill="#d93848"/>
+<text x="714.4" y="312.0" class="vlabel">3.4623s</text>
+<rect x="195" y="320.0" width="503.7" height="16" rx="3" fill="#3b82f6"/>
+<text x="704.7" y="332.0" class="vlabel">3.3966s</text>
+<text x="183" y="388.0" text-anchor="end" class="glabel">11 HTTP 5M reqs</text>
+<rect x="195" y="356.0" width="35.5" height="16" rx="3" fill="#d93848"/>
+<text x="236.5" y="368.0" class="vlabel">0.2395s</text>
+<rect x="195" y="376.0" width="99.3" height="16" rx="3" fill="#3b82f6"/>
+<text x="300.3" y="388.0" class="vlabel">0.6697s</text>
+<rect x="195" y="396.0" width="91.4" height="16" rx="3" fill="#0ea5a4"/>
+<text x="292.4" y="408.0" class="vlabel">0.6166s</text>
+</svg>

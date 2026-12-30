@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="842" viewBox="0 0 860 842">
+<defs><style>
+  .title { font: 700 18px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .sub { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .glabel { font: 600 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .vlabel { font: 500 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; }
+  .tick { font: 400 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .leg { font: 500 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+</style></defs>
+<rect x="0.5" y="0.5" width="859" height="841" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="30" class="title">Stripped Release Binary Size (lower is better)</text>
+<text x="24" y="48" class="sub">Blood emits stripped ELF binaries by default; Rust binaries measured after `strip` (default rustc output is ~2.1–2.4 MB with debug_info)</text>
+<rect x="24" y="60" width="12" height="12" rx="3" fill="#d93848"/>
+<text x="41" y="70" class="leg">Blood 0.0.28</text>
+<rect x="147.6" y="60" width="12" height="12" rx="3" fill="#3b82f6"/>
+<text x="164.6" y="70" class="leg">Rust 1.101.0</text>
+<rect x="271.2" y="60" width="12" height="12" rx="3" fill="#0ea5a4"/>
+<text x="288.2" y="70" class="leg">Rust (idiomatic crate)</text>
+<line x1="195.0" y1="86" x2="195.0" y2="804" stroke="#eaeef2" stroke-width="1"/>
+<text x="195.0" y="824" text-anchor="middle" class="tick">0.0 KB</text>
+<line x1="310.0" y1="86" x2="310.0" y2="804" stroke="#eaeef2" stroke-width="1"/>
+<text x="310.0" y="824" text-anchor="middle" class="tick">104 KB</text>
+<line x1="425.0" y1="86" x2="425.0" y2="804" stroke="#eaeef2" stroke-width="1"/>
+<text x="425.0" y="824" text-anchor="middle" class="tick">209 KB</text>
+<line x1="540.0" y1="86" x2="540.0" y2="804" stroke="#eaeef2" stroke-width="1"/>
+<text x="540.0" y="824" text-anchor="middle" class="tick">313 KB</text>
+<line x1="655.0" y1="86" x2="655.0" y2="804" stroke="#eaeef2" stroke-width="1"/>
+<text x="655.0" y="824" text-anchor="middle" class="tick">417 KB</text>
+<line x1="770.0" y1="86" x2="770.0" y2="804" stroke="#eaeef2" stroke-width="1"/>
+<text x="770.0" y="824" text-anchor="middle" class="tick">521 KB</text>
+<text x="183" y="114.0" text-anchor="end" class="glabel">01 Primes</text>
+<rect x="195" y="92.0" width="142.7" height="16" rx="3" fill="#d93848"/>
+<text x="343.7" y="104.0" class="vlabel">129.4 KB</text>
+<rect x="195" y="112.0" width="354.3" height="16" rx="3" fill="#3b82f6"/>
+<text x="555.3" y="124.0" class="vlabel">321.2 KB</text>
+<text x="183" y="170.0" text-anchor="end" class="glabel">02 MatMul</text>
+<rect x="195" y="148.0" width="152.5" height="16" rx="3" fill="#d93848"/>
+<text x="353.5" y="160.0" class="vlabel">138.2 KB</text>
+<rect x="195" y="168.0" width="381.3" height="16" rx="3" fill="#3b82f6"/>
+<text x="582.3" y="180.0" class="vlabel">345.6 KB</text>
+<text x="183" y="226.0" text-anchor="end" class="glabel">03 Sort</text>
+<rect x="195" y="204.0" width="177.0" height="16" rx="3" fill="#d93848"/>
+<text x="378.0" y="216.0" class="vlabel">160.4 KB</text>
+<rect x="195" y="224.0" width="359.3" height="16" rx="3" fill="#3b82f6"/>
+<text x="560.3" y="236.0" class="vlabel">325.8 KB</text>
+<text x="183" y="282.0" text-anchor="end" class="glabel">04 WordFreq</text>
+<rect x="195" y="260.0" width="163.6" height="16" rx="3" fill="#d93848"/>
+<text x="364.6" y="272.0" class="vlabel">148.3 KB</text>
+<rect x="195" y="280.0" width="372.3" height="16" rx="3" fill="#3b82f6"/>
+<text x="573.3" y="292.0" class="vlabel">337.5 KB</text>
+<text x="183" y="338.0" text-anchor="end" class="glabel">05 Alloc</text>
+<rect x="195" y="316.0" width="148.1" height="16" rx="3" fill="#d93848"/>
+<text x="349.1" y="328.0" class="vlabel">134.2 KB</text>
+<rect x="195" y="336.0" width="354.8" height="16" rx="3" fill="#3b82f6"/>
+<text x="555.8" y="348.0" class="vlabel">321.7 KB</text>
+<text x="183" y="394.0" text-anchor="end" class="glabel">06 Parallel</text>
+<rect x="195" y="372.0" width="499.9" height="16" rx="3" fill="#d93848"/>
+<text x="700.9" y="384.0" class="vlabel">453.1 KB</text>
+<rect x="195" y="392.0" width="403.7" height="16" rx="3" fill="#3b82f6"/>
+<text x="604.7" y="404.0" class="vlabel">366.0 KB</text>
+<text x="183" y="450.0" text-anchor="end" class="glabel">07 SecureWF</text>
+<rect x="195" y="428.0" width="167.1" height="16" rx="3" fill="#d93848"/>
+<text x="368.1" y="440.0" class="vlabel">151.5 KB</text>
+<rect x="195" y="448.0" width="372.3" height="16" rx="3" fill="#3b82f6"/>
+<text x="573.3" y="460.0" class="vlabel">337.5 KB</text>
+<text x="183" y="506.0" text-anchor="end" class="glabel">08 CSV</text>
+<rect x="195" y="484.0" width="184.6" height="16" rx="3" fill="#d93848"/>
+<text x="385.6" y="496.0" class="vlabel">167.4 KB</text>
+<rect x="195" y="504.0" width="387.9" height="16" rx="3" fill="#3b82f6"/>
+<text x="588.9" y="516.0" class="vlabel">351.6 KB</text>
+<text x="183" y="562.0" text-anchor="end" class="glabel">09 Log</text>
+<rect x="195" y="540.0" width="199.6" height="16" rx="3" fill="#d93848"/>
+<text x="400.6" y="552.0" class="vlabel">181.0 KB</text>
+<rect x="195" y="560.0" width="364.4" height="16" rx="3" fill="#3b82f6"/>
+<text x="565.4" y="572.0" class="vlabel">330.4 KB</text>
+<text x="183" y="618.0" text-anchor="end" class="glabel">10 SHA-256</text>
+<rect x="195" y="596.0" width="151.3" height="16" rx="3" fill="#d93848"/>
+<text x="352.3" y="608.0" class="vlabel">137.1 KB</text>
+<rect x="195" y="616.0" width="360.0" height="16" rx="3" fill="#3b82f6"/>
+<text x="561.0" y="628.0" class="vlabel">326.4 KB</text>
+<text x="183" y="674.0" text-anchor="end" class="glabel">11 HTTP</text>
+<rect x="195" y="652.0" width="147.0" height="16" rx="3" fill="#d93848"/>
+<text x="348.0" y="664.0" class="vlabel">133.3 KB</text>
+<rect x="195" y="672.0" width="355.2" height="16" rx="3" fill="#3b82f6"/>
+<text x="556.2" y="684.0" class="vlabel">322.0 KB</text>
+<text x="183" y="730.0" text-anchor="end" class="glabel">12 JSON (serde)</text>
+<rect x="195" y="708.0" width="239.3" height="16" rx="3" fill="#d93848"/>
+<text x="440.3" y="720.0" class="vlabel">217.0 KB</text>
+<rect x="195" y="728.0" width="474.1" height="16" rx="3" fill="#0ea5a4"/>
+<text x="675.1" y="740.0" class="vlabel">429.8 KB</text>
+<text x="183" y="786.0" text-anchor="end" class="glabel">13 TCP Echo</text>
+<rect x="195" y="764.0" width="513.4" height="16" rx="3" fill="#d93848"/>
+<text x="714.4" y="776.0" class="vlabel">465.4 KB</text>
+<rect x="195" y="784.0" width="414.9" height="16" rx="3" fill="#0ea5a4"/>
+<text x="615.9" y="796.0" class="vlabel">376.1 KB</text>
+</svg>

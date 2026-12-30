@@ -11,4 +11,5 @@
 # Generated benchmark data and binaries
 benchmarks/data/
 benchmarks/bin/
+benchmarks/rust_idiomatic/target/
 *.txt.tmp

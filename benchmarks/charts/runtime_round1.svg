@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="570" viewBox="0 0 860 570">
+<defs><style>
+  .title { font: 700 18px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .sub { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .glabel { font: 600 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .vlabel { font: 500 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; }
+  .tick { font: 400 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .leg { font: 500 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+</style></defs>
+<rect x="0.5" y="0.5" width="859" height="569" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="30" class="title">Round 1: Classic Benchmarks — Median Runtime (lower is better)</text>
+<text x="24" y="48" class="sub">Blood 0.0.28 vs Rust 1.101.0 · WSL 2 Ubuntu (i3-1115G4, 2C/4T) · 1 warmup + 10 interleaved runs · *04 uses unseeded Map vs SipHash</text>
+<rect x="24" y="60" width="12" height="12" rx="3" fill="#d93848"/>
+<text x="41" y="70" class="leg">Blood 0.0.28</text>
+<rect x="147.6" y="60" width="12" height="12" rx="3" fill="#3b82f6"/>
+<text x="164.6" y="70" class="leg">Rust 1.101.0</text>
+<rect x="271.2" y="60" width="12" height="12" rx="3" fill="#64748b"/>
+<text x="288.2" y="70" class="leg">Rust (overflow-checked)</text>
+<line x1="195.0" y1="86" x2="195.0" y2="532" stroke="#eaeef2" stroke-width="1"/>
+<text x="195.0" y="552" text-anchor="middle" class="tick">0.00s</text>
+<line x1="310.0" y1="86" x2="310.0" y2="532" stroke="#eaeef2" stroke-width="1"/>
+<text x="310.0" y="552" text-anchor="middle" class="tick">0.69s</text>
+<line x1="425.0" y1="86" x2="425.0" y2="532" stroke="#eaeef2" stroke-width="1"/>
+<text x="425.0" y="552" text-anchor="middle" class="tick">1.39s</text>
+<line x1="540.0" y1="86" x2="540.0" y2="532" stroke="#eaeef2" stroke-width="1"/>
+<text x="540.0" y="552" text-anchor="middle" class="tick">2.08s</text>
+<line x1="655.0" y1="86" x2="655.0" y2="532" stroke="#eaeef2" stroke-width="1"/>
+<text x="655.0" y="552" text-anchor="middle" class="tick">2.78s</text>
+<line x1="770.0" y1="86" x2="770.0" y2="532" stroke="#eaeef2" stroke-width="1"/>
+<text x="770.0" y="552" text-anchor="middle" class="tick">3.47s</text>
+<text x="183" y="124.0" text-anchor="end" class="glabel">01 Primes (10M sieve)</text>
+<rect x="195" y="92.0" width="29.5" height="16" rx="3" fill="#d93848"/>
+<text x="230.5" y="104.0" class="vlabel">0.1783s</text>
+<rect x="195" y="112.0" width="32.8" height="16" rx="3" fill="#3b82f6"/>
+<text x="233.8" y="124.0" class="vlabel">0.1983s</text>
+<rect x="195" y="132.0" width="28.5" height="16" rx="3" fill="#64748b"/>
+<text x="229.5" y="144.0" class="vlabel">0.1723s</text>
+<text x="183" y="200.0" text-anchor="end" class="glabel">02 MatMul (1000x1000)</text>
+<rect x="195" y="168.0" width="124.8" height="16" rx="3" fill="#d93848"/>
+<text x="325.8" y="180.0" class="vlabel">0.7543s</text>
+<rect x="195" y="188.0" width="116.6" height="16" rx="3" fill="#3b82f6"/>
+<text x="317.6" y="200.0" class="vlabel">0.7046s</text>
+<rect x="195" y="208.0" width="121.2" height="16" rx="3" fill="#64748b"/>
+<text x="322.2" y="220.0" class="vlabel">0.7322s</text>
+<text x="183" y="276.0" text-anchor="end" class="glabel">03 Sort (10M u64)</text>
+<rect x="195" y="244.0" width="43.3" height="16" rx="3" fill="#d93848"/>
+<text x="244.3" y="256.0" class="vlabel">0.2619s</text>
+<rect x="195" y="264.0" width="56.7" height="16" rx="3" fill="#3b82f6"/>
+<text x="257.7" y="276.0" class="vlabel">0.3424s</text>
+<rect x="195" y="284.0" width="64.9" height="16" rx="3" fill="#64748b"/>
+<text x="265.9" y="296.0" class="vlabel">0.3925s</text>
+<text x="183" y="352.0" text-anchor="end" class="glabel">04 WordFreq 500M*</text>
+<rect x="195" y="320.0" width="350.5" height="16" rx="3" fill="#d93848"/>
+<text x="551.5" y="332.0" class="vlabel">2.1183s</text>
+<rect x="195" y="340.0" width="512.6" height="16" rx="3" fill="#3b82f6"/>
+<text x="713.6" y="352.0" class="vlabel">3.0981s</text>
+<rect x="195" y="360.0" width="513.4" height="16" rx="3" fill="#64748b"/>
+<text x="714.4" y="372.0" class="vlabel">3.1026s</text>
+<text x="183" y="428.0" text-anchor="end" class="glabel">05 Alloc (10M Box)</text>
+<rect x="195" y="396.0" width="24.5" height="16" rx="3" fill="#d93848"/>
+<text x="225.5" y="408.0" class="vlabel">0.1480s</text>
+<rect x="195" y="416.0" width="23.7" height="16" rx="3" fill="#3b82f6"/>
+<text x="224.7" y="428.0" class="vlabel">0.1434s</text>
+<rect x="195" y="436.0" width="21.7" height="16" rx="3" fill="#64748b"/>
+<text x="222.7" y="448.0" class="vlabel">0.1310s</text>
+<text x="183" y="504.0" text-anchor="end" class="glabel">06 Parallel (2M, 4T)</text>
+<rect x="195" y="472.0" width="12.2" height="16" rx="3" fill="#d93848"/>
+<text x="213.2" y="484.0" class="vlabel">0.0739s</text>
+<rect x="195" y="492.0" width="12.2" height="16" rx="3" fill="#3b82f6"/>
+<text x="213.2" y="504.0" class="vlabel">0.0738s</text>
+<rect x="195" y="512.0" width="12.2" height="16" rx="3" fill="#64748b"/>
+<text x="213.2" y="524.0" class="vlabel">0.0737s</text>
+</svg>

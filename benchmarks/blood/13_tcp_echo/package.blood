@@ -1,0 +1,6 @@
+Package {
+    name: "b13_tcp_echo"
+    version: "0.1.0"
+    entry: "b13_tcp_echo.main"
+    ffi: Ffi {}
+}

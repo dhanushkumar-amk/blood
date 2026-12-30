@@ -1,0 +1,5 @@
+Package {
+    name: "b12_json_roundtrip"
+    version: "0.1.0"
+    entry: "b12_json_roundtrip.main"
+}

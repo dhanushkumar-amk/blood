@@ -1,44 +1,38 @@
-# Blood vs Rust Benchmarks (11 Workloads)
+# Blood vs Rust Benchmarks (13 Workloads + Idiomatic Rust Crates)
 
-Matching zero-dependency implementations in **Blood `0.0.28`** and **Rust `1.101.0`**, run on the **same OS** (WSL 2 Ubuntu 24.04.3 LTS) with **interleaved execution** (1 warmup + 10 timed runs per binary, rotating `blood → rust → rust_chk` each iteration).
+Matching implementations in **Blood `0.0.28`** and **Rust `1.101.0`**, run on the **same OS** (WSL 2 Ubuntu 24.04.3 LTS) with **interleaved execution** (1 warmup + 10 timed runs per binary, rotating execution order each iteration). Every comparison verified **byte-for-byte identical output**.
 
-- **Round 1 (`01..06`):** Classic compute, sorting, memory, allocation, and multi-core workloads — raw data in [`results.json`](results.json).
-- **Round 2 (`07..11`):** Real-world application workloads (SipHash-safe word frequency, CSV ETL pipeline, log analyzer with percentiles, streaming SHA-256, HTTP/1.1 parser) — raw data in [`results_round2.json`](results_round2.json).
+- **Round 1 (`01..06`):** Classic compute, sorting, memory, allocation, and multi-core workloads — [`results.json`](results.json)
+- **Round 2 (`07..11`):** Real-world workloads (SipHash word frequency, CSV ETL, log analyzer, SHA-256, HTTP/1.1 parser) — [`results_round2.json`](results_round2.json)
+- **Round 3 (`08/09/11` crates + `12` JSON + `13` TCP):** Idiomatic Cargo Rust (`csv`, `memchr`, `httparse`, `serde_json`), Blood `@derive(std.Json)`, and 4-client loopback TCP echo — [`results_round3.json`](results_round3.json)
+
+![Round 2 Real-World Workloads](charts/runtime_round2_realworld.svg)
+
+![Round 3 JSON and Loopback TCP Echo](charts/runtime_round3_apps.svg)
+
+![Round 1 Classic Benchmarks](charts/runtime_round1.svg)
+
+![Clean Release Compile Times](charts/compile_times.svg)
+
+![Stripped Release Binary Sizes](charts/binary_sizes_stripped.svg)
 
 ## Contents
 
 ```text
 benchmarks/
-├── blood/
-│   ├── 01_primes/           # Sieve of Eratosthenes up to 10M
-│   ├── 02_matmul/           # 1000 x 1000 f64 matrix multiply (i-k-j order)
-│   ├── 03_sort/             # Sort 10M SplitMix64 u64 values (sort_unstable)
-│   ├── 04_wordfreq/         # 500 MiB word frequency (Blood std.Map vs Rust HashMap)
-│   ├── 05_alloc/            # 10M Box<Node> alloc/free through a 1024-slot ring
-│   ├── 06_parallel/         # Parallel trial-division prime count up to 2M (4 threads)
-│   ├── 07_wordfreq_secure/  # 500 MiB word frequency (Blood std.SecureMap vs Rust HashMap — SipHash!)
-│   ├── 08_csv_pipeline/     # 82 MiB / 2M-row CSV filter, group-by, aggregate, sort
-│   ├── 09_log_analyzer/     # 115 MiB / 2M-line access log grep + status + p50/p95/p99
-│   ├── 10_sha256_file/      # 500 MiB streaming pure SHA-256 (verified vs sha256sum)
-│   └── 11_http_parser/      # 5M raw HTTP/1.1 request parses in memory
-├── rust/                    # Matching 01..11 Rust implementations
+├── blood/                   # 13 standalone Blood projects (01..13)
+├── rust/                    # 11 zero-dependency Rust programs (01..11)
+├── rust_idiomatic/          # Cargo project: csv, memchr, httparse, serde_json, TCP echo
+├── charts/                  # 5 crisp GitHub-ready SVG charts (generated from JSON)
 ├── gen_data.rs              # Deterministic 500 MiB ASCII text generator
 ├── gen_real_data.rs         # Deterministic 2M-row CSV + 2M-line access log generator
-├── run_benchmarks.sh        # Automated runner (SUITE=all|round1|round2)
+├── gen_json.rs              # Deterministic 33 MiB / 250k-record JSON array generator
+├── generate_charts.py       # Zero-dependency SVG chart generator
+├── run_benchmarks.sh        # Automated runner for Round 1 & Round 2
 ├── results.json             # Round 1 raw JSON
-└── results_round2.json      # Round 2 raw JSON
+├── results_round2.json      # Round 2 raw JSON
+└── results_round3.json      # Round 3 raw JSON (idiomatic crates + JSON + TCP echo)
 ```
-
-## How to Reproduce
-
-Run inside WSL Ubuntu (or Linux x86-64 with `blood`, `clang`, `lld`, `rustc`, `python3`, and `/usr/bin/time`):
-
-```sh
-bash benchmarks/run_benchmarks.sh                  # all 11 benchmarks
-SUITE=round2 bash benchmarks/run_benchmarks.sh     # real-world suite only
-```
-
-All generated datasets and compiled binaries live under `~/blood-vs-rust-bench-run` by default (override with `WORK_DIR=...`, `RUNS=...`, `WARMUP=...`).
 
 ## Recorded Environment
 
@@ -51,7 +45,8 @@ All generated datasets and compiled binaries live under `~/blood-vs-rust-bench-r
 | **Blood** | `blood 0.0.28 (#de7e0ab5, store vintage #b6a0044a)` |
 | **Clang / LLD** | `Ubuntu clang version 18.1.3 (1ubuntu1)`, `Ubuntu LLD 18.1.3` |
 | **Rust** | `rustc 1.101.0 (4fe83d837 2026-12-22)` (`stable-x86_64-unknown-linux-gnu`) |
-| **Datasets** | `words_500m.txt` (`524,288,000` B, `65,764,287` words) · `orders_2m.csv` (`82 MiB`, `2,000,000` rows) · `access_2m.log` (`115 MiB`, `2,000,000` lines) |
+| **Rust crates** | `csv 1.4.0`, `httparse 1.10.1`, `memchr 2.8.4`, `serde 1.0.230`, `serde_json 1.0.158` |
+| **Datasets** | `words_500m.txt` (`500 MiB`, `65.76M` words) · `orders_2m.csv` (`82 MiB`, `2M` rows) · `access_2m.log` (`115 MiB`, `2M` lines) · `users_50m.json` (`33 MiB`, `250k` records) |
 
 ## Exact Build Commands
 
@@ -59,11 +54,17 @@ All generated datasets and compiled binaries live under `~/blood-vs-rust-bench-r
 # Blood (optimized release, native CPU, object cache disabled)
 BLOOD_CPU=native BLOOD_OBJ_CACHE=0 blood build --release --opt 3 --lto thin -o "$OUT" --no-color
 
-# Rust standard release
+# Rust zero-dep standard release
 rustc -C opt-level=3 -C lto=thin -C target-cpu=native "$SRC" -o "$OUT"
 
-# Rust overflow-checked release (matches Blood's default trapping integer arithmetic)
+# Rust zero-dep overflow-checked release (matches Blood's default trapping integer arithmetic)
 rustc -C opt-level=3 -C lto=thin -C target-cpu=native -C overflow-checks=yes "$SRC" -o "$OUT"
+
+# Rust idiomatic Cargo release (csv, memchr, httparse, serde_json, TCP echo)
+RUSTFLAGS="-C target-cpu=native" cargo build --release --manifest-path benchmarks/rust_idiomatic/Cargo.toml
+
+# Regenerate charts from JSON
+python3 benchmarks/generate_charts.py
 ```
 
 ---
@@ -93,61 +94,62 @@ rustc -C opt-level=3 -C lto=thin -C target-cpu=native -C overflow-checks=yes "$S
 
 ---
 
-## Round 2 — Real-World Application Workloads
+## Round 2 — Real-World Application Workloads (Zero-Dependency Rust)
 
 | Workload | Verified Output | Config | Median | Min | Max | Peak RSS (Med) |
 |---|---|---|---:|---:|---:|---:|
-| **07_wordfreq_secure** (`500 MiB`, SipHash vs SipHash) | `65764287 5000 kivihuv 456614` | Blood | **2.1886 s** | **1.8065 s** | 2.9502 s | 3,200 KB |
+| **07_wordfreq_secure** (`500 MiB`, SipHash) | `65764287 5000 kivihuv 456614` | Blood | **2.1886 s** | **1.8065 s** | 2.9502 s | 3,200 KB |
 | | | Rust | 2.3574 s | 2.0745 s | 4.0489 s | 3,712 KB |
 | | | Rust (`chk`) | 2.8562 s | 2.1656 s | 3.5798 s | 3,712 KB |
-| **08_csv_pipeline** (`82 MiB`, 2M rows)† | `1250000 156294175440 15 eu-central\|food ...` | Blood† | **0.1871 s** | **0.1196 s** | 0.2715 s | 2,688 KB |
-| | | Rust† | 0.2044 s | 0.1779 s | 0.4208 s | 3,072 KB |
-| | | Rust (`chk`)† | 0.2620 s | 0.2118 s | 0.3610 s | 3,072 KB |
-| **09_log_analyzer** (`115 MiB`, 2M lines)† | `2000000 922629 615515 461856 500000 139 1581 1915` | Blood† | **0.1215 s** | **0.0872 s** | 0.2159 s | 6,656 KB |
-| | | Rust† | 0.2292 s | 0.1719 s | 0.3560 s | 6,912 KB |
-| | | Rust (`chk`)† | 0.2523 s | 0.1645 s | 0.3810 s | 6,912 KB |
-| **10_sha256_file** (`500 MiB`, pure SHA-256) | `58a26e66d0193eaef5726140e1b012243e016df531a04cfb99abd30256e455b6`‡ | Blood | 3.4623 s | 3.0231 s | 5.0857 s | 1,792 KB |
+| **08_csv_pipeline** (`82 MiB`, 2M rows) | `1250000 156294175440 15 eu-central\|food ...` | Blood | **0.1871 s** | **0.1196 s** | 0.2715 s | 2,688 KB |
+| | | Rust | 0.2044 s | 0.1779 s | 0.4208 s | 3,072 KB |
+| | | Rust (`chk`) | 0.2620 s | 0.2118 s | 0.3610 s | 3,072 KB |
+| **09_log_analyzer** (`115 MiB`, 2M lines) | `2000000 922629 615515 461856 500000 139 1581 1915` | Blood | **0.1215 s** | **0.0872 s** | 0.2159 s | 6,656 KB |
+| | | Rust | 0.2292 s | 0.1719 s | 0.3560 s | 6,912 KB |
+| | | Rust (`chk`) | 0.2523 s | 0.1645 s | 0.3810 s | 6,912 KB |
+| **10_sha256_file** (`500 MiB`, pure SHA-256) | `58a26e66...55b6`‡ | Blood | 3.4623 s | 3.0231 s | 5.0857 s | 1,792 KB |
 | | | Rust | 3.3966 s | 2.6881 s | 4.4817 s | 2,048 KB |
 | | | Rust (`chk`) | **3.3271 s** | **2.4218 s** | 4.3591 s | 2,048 KB |
-| **11_http_parser** (`5M` requests)† | `2500000 2500000 20000000 67500000` | Blood† | **0.2395 s** | **0.1840 s** | 0.3032 s | 1,664 KB |
-| | | Rust† | 0.6697 s | 0.4505 s | 1.0205 s | 1,920 KB |
-| | | Rust (`chk`)† | 0.7430 s | 0.4498 s | 1.3257 s | 1,920 KB |
-
-\* *`04_wordfreq` used Blood's unseeded `std.Map` (`swar_mix`) vs Rust's SipHash `HashMap`. `07_wordfreq_secure` fixes this with Blood's SipHash `std.SecureMap`.*
-† *`08`/`09`/`11` highlight a real-world **stdlib vs zero-dep** difference — see Fairness Notes below.*
-‡ *Also verified identical to Linux `sha256sum` on both `words_5m.txt` and `words_500m.txt`.*
+| **11_http_parser** (`5M` requests) | `2500000 2500000 20000000 67500000` | Blood | **0.2395 s** | **0.1840 s** | 0.3032 s | 1,664 KB |
+| | | Rust | 0.6697 s | 0.4505 s | 1.0205 s | 1,920 KB |
+| | | Rust (`chk`) | 0.7430 s | 0.4498 s | 1.3257 s | 1,920 KB |
 
 ---
 
-## Compile Time & Binary Size (All 11 Benchmarks)
+## Round 3 — Blood vs Idiomatic Cargo Rust (`csv`, `memchr`, `httparse`, `serde_json`, TCP Echo)
 
-| Workload | Blood Compile | Rust Compile | Rust (`chk`) Compile | Blood Bin (stripped) | Rust Bin (unstripped) | Rust Bin (stripped) |
-|---|---:|---:|---:|---:|---:|---:|
-| **01_primes** | **0.860 s** | 3.757 s | 5.359 s | **132,472 B** | 2,127,344 B | 328,920 B |
-| **02_matmul** | **0.253 s** | 5.146 s | 4.026 s | **141,560 B** | 2,228,728 B | 353,944 B |
-| **03_sort** | **0.423 s** | 4.543 s | 5.113 s | **164,280 B** | 2,133,024 B | 333,584 B |
-| **04_wordfreq** | **0.296 s** | 4.833 s | 3.595 s | **151,856 B** | 2,181,344 B | 345,600 B |
-| **05_alloc** | **0.257 s** | 3.384 s | 4.393 s | **137,456 B** | 2,128,176 B | 329,384 B |
-| **06_parallel** | **0.643 s** | 4.766 s | 4.921 s | 464,016 B | 2,434,336 B | **374,760 B** |
-| **07_wordfreq_secure** | **0.471 s** | 3.954 s | 3.084 s | **155,128 B** | 2,181,488 B | 345,600 B |
-| **08_csv_pipeline** | **0.276 s** | 4.016 s | 3.801 s | **171,384 B** | 2,200,664 B | 360,048 B |
-| **09_log_analyzer** | **0.303 s** | 3.979 s | 3.901 s | **185,296 B** | 2,147,784 B | 338,304 B |
-| **10_sha256_file** | **0.289 s** | 3.920 s | 4.312 s | **140,432 B** | 2,142,960 B | 334,192 B |
-| **11_http_parser** | **0.258 s** | 3.266 s | 3.085 s | **136,504 B** | 2,128,216 B | 329,752 B |
+Fresh head-to-head interleaved runs (1 warmup + 10 timed runs):
+
+| Comparison | Rust Crate | Config | Median | Min | Max | Peak RSS (Med) | Bin (Stripped) |
+|---|---|---|---:|---:|---:|---:|---:|
+| **08_csv_vs_crate** (`82 MiB`, 2M rows) | `csv 1.4.0` | Blood | **0.1673 s** | **0.1409 s** | 0.3708 s | 2,752 KB | **171 KB** |
+| | | Rust (`csv`) | 0.2632 s | 0.2320 s | 0.6820 s | 3,072 KB | 375 KB |
+| **09_log_vs_memchr** (`115 MiB`, 2M lines) | `memchr 2.8.4` | Blood | **0.1333 s** | **0.1085 s** | 0.1657 s | 6,656 KB | **185 KB** |
+| | | Rust (`memchr`) | 0.1382 s | 0.1109 s | 0.1633 s | 6,912 KB | 346 KB |
+| **11_http_vs_crate** (`5M` requests) | `httparse 1.10.1` | Blood | **0.2207 s** | **0.1909 s** | 0.2978 s | 1,664 KB | **137 KB** |
+| | | Rust (`httparse`) | 0.6166 s | 0.4907 s | 0.8194 s | 1,920 KB | 335 KB |
+| **12_json_roundtrip** (`33 MiB`, `250k` records) | `serde_json 1.0.158` | Blood | **0.0932 s** | **0.0640 s** | 0.1594 s | **64,128 KB** | **222 KB** |
+| | | Rust (`serde_json`) | 0.1717 s | 0.1447 s | 0.2352 s | 84,480 KB | 440 KB |
+| **13_tcp_echo** (`4` clients × `10k` × `128 B`) | `std::net` | Blood (`BLOOD_THREADS=8`) | **0.2108 s** | **0.1615 s** | 0.3257 s | 2,304 KB | 477 KB |
+| | | Rust (`std::net`) | 0.2133 s | 0.1705 s | 0.3185 s | **2,176 KB** | **385 KB** |
+
+Verified outputs:
+- `12_json_roundtrip`: `{"total":250000,"active_count":187500,"admin_count":41814,"active_balance_cents":375605946020,"top_ids":[35408,203893,90759,226593,161867]}`
+- `13_tcp_echo`: `40000 5120000`
 
 ---
 
 ## Honest Analysis & Fairness Notes
 
-### What changed after Round 2 (real-world tests)?
-- **Blood won the fair SipHash test too (`07_wordfreq_secure`):** Switching Blood from `std.Map` to `std.SecureMap` (keyed SipHash) still beat Rust's default `HashMap` by **~7%** median (`2.19s` vs `2.36s`) with ~500 KB less peak RSS (`3.2 MB` vs `3.7 MB`).
-- **Rust won pure compute/crypto (`10_sha256_file`) and matrix math (`02_matmul`):** On identical pure-code SHA-256 over 500 MiB, Rust was ~2–4% faster on median (`3.33–3.40s` vs `3.46s`) and ~11–20% faster on `min` (`2.42–2.69s` vs `3.02s`).
-- **Blood crushed zero-dependency text/byte scanning (`08`, `09`, `11`) — here's the honest catch:** Blood ships SIMD byte/substring search right in its standard library (`std.bytes.find_byte`, `std.bytes.find`). Rust's `std` does **not** include a byte `memchr`/SIMD finder — real Rust projects pull the **`memchr` crate** (or `httparse` / `csv`) from `crates.io`. So `11_http_parser` (`0.24s` vs `0.67s`) reflects **Blood's batteries-included SIMD `std`** vs **zero-dependency Rust**, *not* a fundamental LLVM/Rust speed limit.
+### What Round 3 proved
+1. **Adding `memchr` to Rust erased the entire log-analyzer gap (`09_log_vs_memchr`):** zero-dep Rust was `0.2292 s` vs Blood `0.1215 s`, but with **`memchr 2.8.4`** it dropped to **`0.1382 s` vs Blood `0.1333 s`** — a practical tie (3.6%).
+2. **Blood's `@derive(std.Json)` genuinely crushed `serde_json` (`12_json_roundtrip`):** **1.84× faster median** (`0.0932 s` vs `0.1717 s`), **24% less peak RAM** (`64.1 MB` vs `84.5 MB`), and **half the stripped binary size** (`222 KB` vs `440 KB`) — aided by Blood's SIMD JSON parser and inline 23-byte SSO strings (avoiding heap allocations for short names/roles/emails).
+3. **Loopback TCP concurrency is a dead tie (`13_tcp_echo`):** `0.2108 s` (Blood) vs `0.2133 s` (Rust) — within **1.2%**. Note Blood required `BLOOD_THREADS=8` because `std.os` blocking sockets don't yield `PoolTasks` carrier slots (whereas Rust spawned dedicated OS threads directly).
+4. **Why `08_csv_vs_crate` and `11_http_vs_crate` still favor Blood (important caveat!):** `csv 1.4.0` implements **full RFC-4180** (quoted fields, escaped quotes, multiline records), and `httparse 1.10.1` implements **full HTTP/1.1 RFC-7230 token/header/version validation**. Our Blood implementations do minimal fast delimiter scanning (`std.bytes.find_byte`), assuming well-formed unquoted CSV and valid HTTP lines.
 
 ### Other fairness notes
-1. **Default binary stripping:** `blood build --release` emits **stripped** ELF binaries; `rustc` defaults to **unstripped with `debug_info`**. Stripped Rust sizes (`329–375 KB`) are included above alongside default unstripped sizes (`2.1–2.4 MB`).
-2. **Overflow checks:** Blood keeps overflow checks on in release builds unless `@overflow(wrap)` is applied; `rust_chk` (`-C overflow-checks=yes`) equalizes this.
-3. **Compile cache:** Blood's `~/.cache/blood` project store was already initialized before clean rebuilds (even with `BLOOD_OBJ_CACHE=0`), while `rustc` ran a full ThinLTO compile every time.
-4. **CSV dataset LCG note:** `gen_real_data.rs` generated `(nxt() % 6)` and `(nxt() % 8)` from an LCG, yielding `15` unique `(region, category)` groups instead of `48`; both Blood and Rust processed the exact same file and matched identically.
-5. **Laptop jitter:** On a 2C/4T laptop under WSL 2, short sub-second runs fluctuate with turbo/background activity; interleaved execution minimized bias.
-6. **Production reality:** Even with impressive speed and smaller builds, Blood is still early pre-alpha (`0.0.28`, no backward compatibility before 1.0, experimental Windows support, small ecosystem). Rust remains far safer for production software today.
+- **`04_wordfreq` vs `07_wordfreq_secure`:** `04` compared Blood's unseeded `std.Map` (`swar_mix`) against Rust's SipHash `HashMap`; `07` fixed that with Blood's SipHash `std.SecureMap`, and Blood still edged Rust (`2.1886 s` vs `2.3574 s`).
+- **Default binary stripping:** `blood build --release` emits **stripped** ELF binaries; `rustc` defaults to **unstripped with `debug_info`** (~2.1–2.4 MB). Cargo and `rustc` sizes above report stripped equivalents for fair comparison.
+- **Overflow checks:** Blood keeps overflow checks on in release builds unless `@overflow(wrap)` is applied; `rust_chk` (`-C overflow-checks=yes`) equalizes this.
+- **Compile cache:** Blood's `~/.cache/blood` project store was initialized before clean rebuilds (even with `BLOOD_OBJ_CACHE=0`), while `rustc` compiled from scratch with ThinLTO every time.
+- **Production reality:** Even with genuinely impressive speed, fast builds, and compact binaries, Blood is still early pre-alpha (`0.0.28`, no backward compatibility before 1.0, experimental Windows support, small ecosystem). Rust remains far safer for production software today.

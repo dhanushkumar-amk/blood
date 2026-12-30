@@ -81,41 +81,33 @@ blood test --engine vm
 - `blood check`: **10/10 passed**
 - `blood lint`: **10/10 clean (`0` findings)**
 
-## Blood vs Rust Benchmark Summary (11 Workloads)
+## Blood vs Rust Benchmark Summary (13 Workloads + Idiomatic Crates)
 
 Tested on **WSL 2 Ubuntu 24.04.3 LTS** (`i3-1115G4`, 2C/4T, 3.7 GiB WSL RAM) with `blood 0.0.28` and `rustc 1.101.0` — 1 warmup + 10 interleaved runs per workload, identical outputs verified byte-for-byte.
 
-### Round 1 — Classic Compute, Memory & Parallelism
+![Round 2 Real-World Workloads](benchmarks/charts/runtime_round2_realworld.svg)
 
-| Workload | Blood Median | Rust Median | Rust (`chk`) Median | Peak RSS (Blood / Rust) | Compile (Blood / Rust) |
-|---|---:|---:|---:|---:|---:|
-| **01_primes** (`10M` sieve) | 0.1783 s | 0.1983 s | **0.1723 s** | 11.5 MB / 11.6 MB | **0.860 s** / 3.757 s |
-| **02_matmul** (`1000×1000` `f64`) | 0.7543 s | **0.7046 s** | 0.7322 s | 25.1 MB / 25.3 MB | **0.253 s** / 5.146 s |
-| **03_sort** (`10M` `u64`) | **0.2619 s** | 0.3424 s | 0.3925 s | 79.7 MB / 80.1 MB | **0.423 s** / 4.543 s |
-| **04_wordfreq** (`500 MiB`)\* | **2.1183 s** | 3.0981 s | 3.1026 s | 3.2 MB / 3.7 MB | **0.296 s** / 4.833 s |
-| **05_alloc** (`10M` `Box<Node>`) | 0.1480 s | 0.1434 s | **0.1310 s** | 1.8 MB / 2.2 MB | **0.257 s** / 3.384 s |
-| **06_parallel** (`2M`, 4 threads) | 0.0739 s | 0.0738 s | **0.0737 s** | 2.3 MB / 2.2 MB | **0.643 s** / 4.766 s |
+![Round 3 JSON and Loopback TCP Echo](benchmarks/charts/runtime_round3_apps.svg)
 
-### Round 2 — Real-World Application Workloads
+### Highlights (Round 3 — Idiomatic Cargo Rust vs Blood)
 
-| Workload | Blood Median | Rust Median | Rust (`chk`) Median | Peak RSS (Blood / Rust) | Compile (Blood / Rust) |
-|---|---:|---:|---:|---:|---:|
-| **07_wordfreq_secure** (`500 MiB`, SipHash vs SipHash) | **2.1886 s** | 2.3574 s | 2.8562 s | 3.2 MB / 3.7 MB | **0.471 s** / 3.954 s |
-| **08_csv_pipeline** (`82 MiB`, 2M rows)† | **0.1871 s** | 0.2044 s | 0.2620 s | 2.7 MB / 3.1 MB | **0.276 s** / 4.016 s |
-| **09_log_analyzer** (`115 MiB`, 2M lines)† | **0.1215 s** | 0.2292 s | 0.2523 s | 6.7 MB / 6.9 MB | **0.303 s** / 3.979 s |
-| **10_sha256_file** (`500 MiB`, pure SHA-256) | 3.4623 s | 3.3966 s | **3.3271 s** | 1.8 MB / 2.0 MB | **0.289 s** / 3.920 s |
-| **11_http_parser** (`5M` requests)† | **0.2395 s** | 0.6697 s | 0.7430 s | 1.7 MB / 1.9 MB | **0.258 s** / 3.266 s |
+| Comparison | Blood Median | Rust (Idiomatic) Median | Peak RSS (Blood / Rust) | Stripped Bin (Blood / Rust) |
+|---|---:|---:|---:|---:|
+| **08_csv_vs_crate** (`82 MiB`, `csv 1.4.0`)† | **0.1673 s** | 0.2632 s | 2.8 MB / 3.1 MB | **171 KB** / 375 KB |
+| **09_log_vs_memchr** (`115 MiB`, `memchr 2.8.4`) | **0.1333 s** | 0.1382 s | 6.7 MB / 6.9 MB | **185 KB** / 346 KB |
+| **11_http_vs_crate** (`5M` reqs, `httparse 1.10.1`)† | **0.2207 s** | 0.6166 s | 1.7 MB / 1.9 MB | **137 KB** / 335 KB |
+| **12_json_roundtrip** (`33 MiB`, `serde_json 1.0.158`) | **0.0932 s** | 0.1717 s | **64.1 MB** / 84.5 MB | **222 KB** / 440 KB |
+| **13_tcp_echo** (`4` clients × `10k` × `128 B`, `std::net`) | **0.2108 s** | 0.2133 s | 2.3 MB / **2.2 MB** | 477 KB / **385 KB** |
 
-\* *`04_wordfreq` used unseeded `std.Map` vs SipHash `HashMap`; `07_wordfreq_secure` compares SipHash vs SipHash directly.*
-† *Blood ships SIMD `std.bytes.find_byte`/`find` in `std`; real Rust apps normally add the `memchr`/`httparse`/`csv` crates rather than hand-written byte loops.*
+† *`csv` (RFC-4180) and `httparse` (RFC-7230) perform fuller validation than Blood's minimal delimiter scan; adding `memchr` closed almost the entire log-analyzer gap (`0.133 s` vs `0.138 s`).*
 
-See **[`benchmarks/README.md`](benchmarks/README.md)** for full min/max timings, stripped vs unstripped binary sizes, exact compiler flags, and fairness notes.
+See **[`benchmarks/README.md`](benchmarks/README.md)** for **all 13 workloads** (Rounds 1, 2, and 3), all 5 SVG charts, compile times, min/max, stripped vs unstripped binary sizes, exact flags, and honest fairness notes.
 
-To re-run the benchmarks yourself (requires `rustc` in WSL/Linux):
+To reproduce:
 
 ```sh
-bash benchmarks/run_benchmarks.sh                  # all 11 benchmarks
-SUITE=round2 bash benchmarks/run_benchmarks.sh     # real-world suite only
+bash benchmarks/run_benchmarks.sh                  # Rounds 1 & 2
+python3 benchmarks/generate_charts.py              # regenerate SVG charts
 ```
 
 ## Real-World Takeaway

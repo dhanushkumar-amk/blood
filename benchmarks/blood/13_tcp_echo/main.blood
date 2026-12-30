@@ -1,0 +1,92 @@
+namespace b13_tcp_echo
+
+const MSG_SIZE: u64 = 128
+
+priv fn read_exact_fd(fd: std.os.Fd, mut buf: [u8]) needs { std.os.Libc } fails { std.os.Errno } {
+    let total_len = buf.len()
+    let got: u64 = 0
+    while got < total_len {
+        let n = std.os.Fd.read(fd, mut buf[got..total_len])?
+        if n == 0 {
+            fail std.os.Errno { code: 0i32 }
+        }
+        got += n
+    }
+}
+
+priv fn accept_and_serve(listener: std.os.Fd) -> bool needs { std.os.Libc } {
+    try {
+        let sock = std.os.accept(listener)?
+        defer std.os.close_quiet(move sock)
+        std.os.set_option(sock, std.os.IPPROTO_TCP, std.os.TCP_NODELAY, 1i32)?
+        let buf: [u8; 128] = [0u8; 128]
+        loop {
+            let n = std.os.Fd.read(sock, mut buf)?
+            if n == 0 { break }
+            std.os.write_all(sock, buf[0..n])?
+        }
+        true
+    } catch {
+        std.os.Errno { .. } => false
+    }
+}
+
+priv fn run_client(port: u16, cid: u64, rounds: u64) -> u64 needs { std.os.Libc } {
+    try {
+        let sock = std.os.tcp_connect(0x7F000001u32, port, .None)?
+        defer std.os.close_quiet(move sock)
+        std.os.set_option(sock, std.os.IPPROTO_TCP, std.os.TCP_NODELAY, 1i32)?
+
+        let payload: [u8; 128] = [(65u64 + cid).to_u8(); 128]
+        let recv_buf: [u8; 128] = [0u8; 128]
+        let bytes: u64 = 0
+        for r in 0..rounds {
+            payload[0] = (r & 0xFFu64).to_u8()
+            std.os.write_all(sock, payload)?
+            read_exact_fd(sock, mut recv_buf)?
+            if recv_buf[0] != payload[0] {
+                return 0
+            }
+            bytes += MSG_SIZE
+        }
+        bytes
+    } catch {
+        std.os.Errno { .. } => 0
+    }
+}
+
+pub fn run_echo(rounds_per_client: u64) -> str needs { std.os.Libc, std.tasks.Tasks } fails { std.os.Errno } {
+    let listener = std.os.tcp_listen(0x7F000001u32, 0u16, 128i32)?
+    defer std.os.close_quiet(move listener)
+    let port = std.os.port_of(listener)?
+
+    let total_bytes: u64 = scope {
+        let s0 = fork { accept_and_serve(listener) }
+        let s1 = fork { accept_and_serve(listener) }
+        let s2 = fork { accept_and_serve(listener) }
+        let s3 = fork { accept_and_serve(listener) }
+        let c0 = fork { run_client(port, 0, rounds_per_client) }
+        let c1 = fork { run_client(port, 1, rounds_per_client) }
+        let c2 = fork { run_client(port, 2, rounds_per_client) }
+        let c3 = fork { run_client(port, 3, rounds_per_client) }
+        let b0 = std.tasks.Task.join_ok(move c0)
+        let b1 = std.tasks.Task.join_ok(move c1)
+        let b2 = std.tasks.Task.join_ok(move c2)
+        let b3 = std.tasks.Task.join_ok(move c3)
+        let _ = std.tasks.Task.join_ok(move s0)
+        let _ = std.tasks.Task.join_ok(move s1)
+        let _ = std.tasks.Task.join_ok(move s2)
+        let _ = std.tasks.Task.join_ok(move s3)
+        b0 + b1 + b2 + b3
+    }
+    "${4u64 * rounds_per_client} $total_bytes\n"
+}
+
+pub fn main() needs { std.os.Libc, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.Malformed, std.Overflow } {
+    let args = std.os.args()
+    let rounds: u64 = if args.len() > 0 { std.num.parse_u64(args[0])? } else { 10000 }
+    let out = provide { std.tasks.PoolTasks } {
+        run_echo(rounds)?
+    }
+    std.sys.Stdio.write_out(out)?
+}
