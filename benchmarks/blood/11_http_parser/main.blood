@@ -1,0 +1,77 @@
+namespace b11_http_parser
+
+const REQ_GET: str = "GET /api/v1/users/42?expand=roles HTTP/1.1\r\nHost: api.example.com\r\nUser-Agent: bench/1.0\r\nAccept: application/json\r\nConnection: keep-alive\r\n\r\n"
+const REQ_POST: str = "POST /api/v1/orders HTTP/1.1\r\nHost: shop.example.com\r\nUser-Agent: bench/1.0\r\nContent-Type: application/json\r\ncontent-length: 27\r\n\r\n{\"item\":\"book\",\"qty\":3}    "
+
+priv fn eq_ascii_ci(a: [u8], b: [u8]) -> bool {
+    if a.len() != b.len() { return false }
+    for i in 0..a.len() {
+        if std.text.ascii_lower(a[i]) != std.text.ascii_lower(b[i]) {
+            return false
+        }
+    }
+    true
+}
+
+priv fn parse_u64_trimmed(s: [u8]) -> u64 {
+    let i: u64 = 0
+    while i < s.len() && s[i] == ' ' { i += 1 }
+    let acc: u64 = 0
+    while i < s.len() && s[i] >= '0' && s[i] <= '9' {
+        acc = acc * 10 + (s[i] - '0').to_u64()
+        i += 1
+    }
+    acc
+}
+
+priv fn parse_request(raw: [u8]) -> (u64, u64, u64, u64) {
+    let line_end = std.bytes.find_byte(raw, 0, raw.len(), '\r')
+    let req_line = raw[0..line_end]
+    let sp1 = std.bytes.find_byte(req_line, 0, req_line.len(), ' ')
+    let method = req_line[0..sp1]
+    let is_get = if std.bytes.cmp(method, b"GET") is .Equal { 1u64 } else { 0u64 }
+    let is_post = if std.bytes.cmp(method, b"POST") is .Equal { 1u64 } else { 0u64 }
+
+    let pos = line_end + 2
+    let content_len: u64 = 0
+    let headers: u64 = 0
+    while pos + 1 < raw.len() {
+        if raw[pos] == '\r' && raw[pos + 1] == '\n' {
+            break
+        }
+        let eol = std.bytes.find_byte(raw, pos, raw.len(), '\r')
+        let colon = std.bytes.find_byte(raw, pos, eol, ':')
+        if colon < eol {
+            headers += 1
+            if eq_ascii_ci(raw[pos..colon], b"Content-Length") {
+                content_len = parse_u64_trimmed(raw[(colon + 1)..eol])
+            }
+        }
+        pos = eol + 2
+    }
+    (is_get, is_post, headers, content_len)
+}
+
+pub fn run_parser(iters: u64) -> str {
+    let r_get: [u8] = REQ_GET
+    let r_post: [u8] = REQ_POST
+    let gets: u64 = 0
+    let posts: u64 = 0
+    let total_hdrs: u64 = 0
+    let total_cl: u64 = 0
+    for i in 0..iters {
+        let req = if (i & 1u64) == 0u64 { r_get } else { r_post }
+        let (g, p, h, cl) = parse_request(req)
+        gets += g
+        posts += p
+        total_hdrs += h
+        total_cl += cl
+    }
+    "$gets $posts $total_hdrs $total_cl\n"
+}
+
+pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let args = std.os.args()
+    let iters: u64 = if args.len() > 0 { std.num.parse_u64(args[0])? } else { 5000000 }
+    std.sys.Stdio.write_out(run_parser(iters))?
+}

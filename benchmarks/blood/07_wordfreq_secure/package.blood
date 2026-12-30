@@ -1,0 +1,6 @@
+Package {
+    name: "b07_wordfreq_secure"
+    version: "0.1.0"
+    entry: "b07_wordfreq_secure.main"
+    ffi: Ffi {}
+}

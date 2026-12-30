@@ -1,0 +1,6 @@
+Package {
+    name: "b10_sha256_file"
+    version: "0.1.0"
+    entry: "b10_sha256_file.main"
+    ffi: Ffi {}
+}

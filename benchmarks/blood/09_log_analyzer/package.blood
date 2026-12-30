@@ -1,0 +1,6 @@
+Package {
+    name: "b09_log_analyzer"
+    version: "0.1.0"
+    entry: "b09_log_analyzer.main"
+    ffi: Ffi {}
+}

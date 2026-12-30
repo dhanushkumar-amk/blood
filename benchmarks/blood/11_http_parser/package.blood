@@ -1,0 +1,5 @@
+Package {
+    name: "b11_http_parser"
+    version: "0.1.0"
+    entry: "b11_http_parser.main"
+}

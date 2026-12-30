@@ -81,9 +81,11 @@ blood test --engine vm
 - `blood check`: **10/10 passed**
 - `blood lint`: **10/10 clean (`0` findings)**
 
-## Blood vs Rust Benchmark Summary
+## Blood vs Rust Benchmark Summary (11 Workloads)
 
 Tested on **WSL 2 Ubuntu 24.04.3 LTS** (`i3-1115G4`, 2C/4T, 3.7 GiB WSL RAM) with `blood 0.0.28` and `rustc 1.101.0` — 1 warmup + 10 interleaved runs per workload, identical outputs verified byte-for-byte.
+
+### Round 1 — Classic Compute, Memory & Parallelism
 
 | Workload | Blood Median | Rust Median | Rust (`chk`) Median | Peak RSS (Blood / Rust) | Compile (Blood / Rust) |
 |---|---:|---:|---:|---:|---:|
@@ -94,14 +96,26 @@ Tested on **WSL 2 Ubuntu 24.04.3 LTS** (`i3-1115G4`, 2C/4T, 3.7 GiB WSL RAM) wit
 | **05_alloc** (`10M` `Box<Node>`) | 0.1480 s | 0.1434 s | **0.1310 s** | 1.8 MB / 2.2 MB | **0.257 s** / 3.384 s |
 | **06_parallel** (`2M`, 4 threads) | 0.0739 s | 0.0738 s | **0.0737 s** | 2.3 MB / 2.2 MB | **0.643 s** / 4.766 s |
 
-\* *`std.Map` in Blood uses unseeded `swar_mix` (not HashDoS-safe), while Rust's `HashMap` defaults to SipHash-1-3.*
+### Round 2 — Real-World Application Workloads
+
+| Workload | Blood Median | Rust Median | Rust (`chk`) Median | Peak RSS (Blood / Rust) | Compile (Blood / Rust) |
+|---|---:|---:|---:|---:|---:|
+| **07_wordfreq_secure** (`500 MiB`, SipHash vs SipHash) | **2.1886 s** | 2.3574 s | 2.8562 s | 3.2 MB / 3.7 MB | **0.471 s** / 3.954 s |
+| **08_csv_pipeline** (`82 MiB`, 2M rows)† | **0.1871 s** | 0.2044 s | 0.2620 s | 2.7 MB / 3.1 MB | **0.276 s** / 4.016 s |
+| **09_log_analyzer** (`115 MiB`, 2M lines)† | **0.1215 s** | 0.2292 s | 0.2523 s | 6.7 MB / 6.9 MB | **0.303 s** / 3.979 s |
+| **10_sha256_file** (`500 MiB`, pure SHA-256) | 3.4623 s | 3.3966 s | **3.3271 s** | 1.8 MB / 2.0 MB | **0.289 s** / 3.920 s |
+| **11_http_parser** (`5M` requests)† | **0.2395 s** | 0.6697 s | 0.7430 s | 1.7 MB / 1.9 MB | **0.258 s** / 3.266 s |
+
+\* *`04_wordfreq` used unseeded `std.Map` vs SipHash `HashMap`; `07_wordfreq_secure` compares SipHash vs SipHash directly.*
+† *Blood ships SIMD `std.bytes.find_byte`/`find` in `std`; real Rust apps normally add the `memchr`/`httparse`/`csv` crates rather than hand-written byte loops.*
 
 See **[`benchmarks/README.md`](benchmarks/README.md)** for full min/max timings, stripped vs unstripped binary sizes, exact compiler flags, and fairness notes.
 
 To re-run the benchmarks yourself (requires `rustc` in WSL/Linux):
 
 ```sh
-bash benchmarks/run_benchmarks.sh
+bash benchmarks/run_benchmarks.sh                  # all 11 benchmarks
+SUITE=round2 bash benchmarks/run_benchmarks.sh     # real-world suite only
 ```
 
 ## Real-World Takeaway

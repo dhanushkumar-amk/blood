@@ -1,0 +1,120 @@
+namespace b08_csv_pipeline
+
+@derive(Copy)
+pub struct Stats {
+    count: u64
+    sum_cents: u64
+    max_cents: u64
+}
+
+pub struct GroupRow {
+    key: str
+    sum_cents: u64
+    count: u64
+    max_cents: u64
+}
+
+priv fn parse_u64_slice(s: [u8]) -> u64 {
+    let acc: u64 = 0
+    for i in 0..s.len() {
+        let d = s[i] - '0'
+        acc = acc * 10 + d.to_u64()
+    }
+    acc
+}
+
+priv fn process_line(line: [u8], mut groups: Map<Vec<u8>, Stats>, mut key_buf: Vec<u8>) -> u64 {
+    if line.len() == 0 || line[0] == 'o' { return 0 }
+    let c1 = std.bytes.find_byte(line, 0, line.len(), ',')
+    let c2 = std.bytes.find_byte(line, c1 + 1, line.len(), ',')
+    let c3 = std.bytes.find_byte(line, c2 + 1, line.len(), ',')
+    let c4 = std.bytes.find_byte(line, c3 + 1, line.len(), ',')
+    let c5 = std.bytes.find_byte(line, c4 + 1, line.len(), ',')
+    let status = line[(c5 + 1)..line.len()]
+    if std.bytes.cmp(status, b"paid") is .Equal {
+        let amt = parse_u64_slice(line[(c4 + 1)..c5])
+        key_buf.clear()
+        key_buf.push_bytes(line[(c2 + 1)..c3])
+        key_buf.push('|')
+        key_buf.push_bytes(line[(c3 + 1)..c4])
+        if groups.index_of_slice_opt(key_buf.view_of()) is .Some(idx) {
+            let vals = groups.values_view_mut()
+            vals[idx].count += 1
+            vals[idx].sum_cents += amt
+            if amt > vals[idx].max_cents {
+                vals[idx].max_cents = amt
+            }
+        } else {
+            groups.insert(key_buf.clone(), Stats { count: 1, sum_cents: amt, max_cents: amt })
+        }
+        return amt
+    }
+    0
+}
+
+priv fn run_csv(path: str) -> str needs { std.os.Libc } fails { std.os.Errno, std.Malformed } {
+    let fd = std.os.open(path, std.os.O_RDONLY, 0u32)?
+    defer std.os.close_quiet(move fd)
+
+    let groups: Map<Vec<u8>, Stats> = Map.with_capacity(128)
+    let buf = std.bytes.Bytes.with_capacity(1048576)
+    let carry: Vec<u8> = []
+    let key_buf: Vec<u8> = Vec.with_capacity<u8>(64)
+    let paid_count: u64 = 0
+    let total_cents: u64 = 0
+
+    loop {
+        buf.clear()
+        let n = buf.read_from_fd_upto(fd, 1048576u64)?
+        if n == 0 { break }
+        let data = buf.view_of()
+        let at: u64 = 0
+        while at < n {
+            let nl = std.bytes.find_byte(data, at, n, '\n')
+            if nl == n {
+                carry.push_bytes(data[at..n])
+                break
+            }
+            let end = if nl > at && data[nl - 1] == '\r' { nl - 1 } else { nl }
+            if carry.len() > 0 {
+                carry.push_bytes(data[at..end])
+                let amt = process_line(carry.view_of(), mut groups, mut key_buf)
+                if amt > 0 { paid_count += 1; total_cents += amt }
+                carry.clear()
+            } else {
+                let amt = process_line(data[at..end], mut groups, mut key_buf)
+                if amt > 0 { paid_count += 1; total_cents += amt }
+            }
+            at = nl + 1
+        }
+    }
+    if carry.len() > 0 {
+        let amt = process_line(carry.view_of(), mut groups, mut key_buf)
+        if amt > 0 { paid_count += 1; total_cents += amt }
+    }
+
+    let keys = groups.keys_view()
+    let vals = groups.values_view()
+    let rows: Vec<GroupRow> = Vec.with_capacity<GroupRow>(keys.len())
+    for i in 0..keys.len() {
+        let k = std.text.from_utf8_slice(keys[i])?
+        rows.push(GroupRow { key: k, sum_cents: vals[i].sum_cents, count: vals[i].count, max_cents: vals[i].max_cents })
+    }
+    rows.sort_by { a, b =>
+        match b.sum_cents.cmp(a.sum_cents) {
+            .Equal => a.key.cmp(b.key)
+            o => o
+        }
+    }
+    let top = rows[0]
+    "$paid_count $total_cents ${rows.len()} ${top.key} ${top.sum_cents} ${top.count} ${top.max_cents}\n"
+}
+
+pub fn main() needs { std.os.Libc, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.Malformed } {
+    let args = std.os.args()
+    if args.len() == 0 {
+        std.sys.Stdio.eprintln("usage: b08_csv_pipeline <csv>")
+        return
+    }
+    std.sys.Stdio.write_out(run_csv(args[0])?)?
+}

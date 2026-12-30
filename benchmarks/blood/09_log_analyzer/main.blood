@@ -1,0 +1,89 @@
+namespace b09_log_analyzer
+
+priv fn parse_u64_slice(s: [u8]) -> u64 {
+    let acc: u64 = 0
+    for i in 0..s.len() {
+        let b = s[i]
+        if b < '0' || b > '9' { break }
+        acc = acc * 10 + (b - '0').to_u64()
+    }
+    acc
+}
+
+priv fn process_log_line(line: [u8], mut lats: Vec<u64>) -> (u64, u64, u64) {
+    if line.len() == 0 { return (0, 0, 0) }
+    let s1 = std.bytes.find_byte(line, 0, line.len(), ' ')
+    let s2 = std.bytes.find_byte(line, s1 + 1, line.len(), ' ')
+    let s3 = std.bytes.find_byte(line, s2 + 1, line.len(), ' ')
+    let s4 = std.bytes.find_byte(line, s3 + 1, line.len(), ' ')
+    let s5 = std.bytes.find_byte(line, s4 + 1, line.len(), ' ')
+    let path = line[(s2 + 1)..s3]
+    let status = parse_u64_slice(line[(s3 + 1)..s4])
+    let c2 = if status >= 200 && status < 300 { 1u64 } else { 0u64 }
+    let c4 = if status >= 400 && status < 500 { 1u64 } else { 0u64 }
+    let c5 = if status >= 500 { 1u64 } else { 0u64 }
+    if std.bytes.find(path, 0, path.len(), b"/api/checkout") < path.len() {
+        let lat = parse_u64_slice(line[(s4 + 1)..s5])
+        lats.push(lat)
+    }
+    (c2, c4, c5)
+}
+
+priv fn analyze_log(path: str) -> str needs { std.os.Libc } fails { std.os.Errno } {
+    let fd = std.os.open(path, std.os.O_RDONLY, 0u32)?
+    defer std.os.close_quiet(move fd)
+
+    let buf = std.bytes.Bytes.with_capacity(1048576)
+    let carry: Vec<u8> = []
+    let lats: Vec<u64> = Vec.with_capacity<u64>(550000)
+    let total: u64 = 0
+    let s2xx: u64 = 0
+    let s4xx: u64 = 0
+    let s5xx: u64 = 0
+
+    loop {
+        buf.clear()
+        let n = buf.read_from_fd_upto(fd, 1048576u64)?
+        if n == 0 { break }
+        let data = buf.view_of()
+        let at: u64 = 0
+        while at < n {
+            let nl = std.bytes.find_byte(data, at, n, '\n')
+            if nl == n {
+                carry.push_bytes(data[at..n])
+                break
+            }
+            let end = if nl > at && data[nl - 1] == '\r' { nl - 1 } else { nl }
+            if carry.len() > 0 {
+                carry.push_bytes(data[at..end])
+                let (c2, c4, c5) = process_log_line(carry.view_of(), mut lats)
+                s2xx += c2; s4xx += c4; s5xx += c5; total += 1
+                carry.clear()
+            } else {
+                let (c2, c4, c5) = process_log_line(data[at..end], mut lats)
+                s2xx += c2; s4xx += c4; s5xx += c5; total += 1
+            }
+            at = nl + 1
+        }
+    }
+    if carry.len() > 0 {
+        let (c2, c4, c5) = process_log_line(carry.view_of(), mut lats)
+        s2xx += c2; s4xx += c4; s5xx += c5; total += 1
+    }
+
+    lats.sort_unstable()
+    let m = lats.len()
+    let p50 = if m > 0 { lats[(m * 50) / 100] } else { 0 }
+    let p95 = if m > 0 { lats[(m * 95) / 100] } else { 0 }
+    let p99 = if m > 0 { lats[(m * 99) / 100] } else { 0 }
+    "$total $s2xx $s4xx $s5xx $m $p50 $p95 $p99\n"
+}
+
+pub fn main() needs { std.os.Libc, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.os.Errno } {
+    let args = std.os.args()
+    if args.len() == 0 {
+        std.sys.Stdio.eprintln("usage: b09_log_analyzer <log>")
+        return
+    }
+    std.sys.Stdio.write_out(analyze_log(args[0])?)?
+}

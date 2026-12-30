@@ -1,0 +1,6 @@
+Package {
+    name: "b08_csv_pipeline"
+    version: "0.1.0"
+    entry: "b08_csv_pipeline.main"
+    ffi: Ffi {}
+}

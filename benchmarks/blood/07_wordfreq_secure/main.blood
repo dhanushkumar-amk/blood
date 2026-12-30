@@ -1,0 +1,82 @@
+namespace b07_wordfreq_secure
+
+priv fn is_ws(b: u8) -> bool {
+    b == ' ' || b == '\n' || b == '\r' || b == '\t'
+}
+
+priv fn add_word(mut counts: std.SecureMap<Vec<u8>, u64>, word: [u8]) {
+    if counts.index_of_slice_opt(word) is .Some(idx) {
+        let vals = counts.values_view_mut()
+        vals[idx] += 1
+    } else {
+        counts.insert(word.to_vec(), 1u64)
+    }
+}
+
+priv fn count_file(path: str) -> str needs { std.os.Libc, std.sys.Random } fails { std.os.Errno, std.sys.IoError, std.Malformed } {
+    let fd = std.os.open(path, std.os.O_RDONLY, 0u32)?
+    defer std.os.close_quiet(move fd)
+
+    let counts: std.SecureMap<Vec<u8>, u64> = std.SecureMap.with_capacity(8192)?
+    let buf = std.bytes.Bytes.with_capacity(1048576)
+    let carry: Vec<u8> = []
+    let total_words: u64 = 0
+
+    loop {
+        buf.clear()
+        let n = buf.read_from_fd_upto(fd, 1048576u64)?
+        if n == 0 { break }
+        let data = buf.view_of()
+        let i: u64 = 0
+        while i < n {
+            while i < n && is_ws(data[i]) {
+                i += 1
+            }
+            if i >= n { break }
+            let start = i
+            while i < n && !is_ws(data[i]) {
+                i += 1
+            }
+            if i == n {
+                carry.push_bytes(data[start..i])
+            } else {
+                if carry.len() > 0 {
+                    carry.push_bytes(data[start..i])
+                    add_word(mut counts, carry.view_of())
+                    carry.clear()
+                } else {
+                    add_word(mut counts, data[start..i])
+                }
+                total_words += 1
+            }
+        }
+    }
+
+    if carry.len() > 0 {
+        add_word(mut counts, carry.view_of())
+        total_words += 1
+    }
+
+    let keys = counts.keys_view()
+    let vals = counts.values_view()
+    let best_idx: u64 = 0
+    let best_count: u64 = 0
+    for k in 0..keys.len() {
+        let c = vals[k]
+        if c > best_count || (c == best_count && std.bytes.cmp(keys[k], keys[best_idx]) is .Less) {
+            best_count = c
+            best_idx = k
+        }
+    }
+    let top_word = if keys.len() > 0 { std.text.from_utf8_slice(keys[best_idx])? } else { "" }
+    "$total_words ${counts.len()} $top_word $best_count\n"
+}
+
+pub fn main() needs { std.os.Libc, std.sys.Env, std.sys.Stdio, std.sys.Random } fails { std.sys.IoError, std.os.Errno, std.Malformed } {
+    let args = std.os.args()
+    if args.len() == 0 {
+        std.sys.Stdio.eprintln("usage: b07_wordfreq_secure <file>")
+        return
+    }
+    std.sys.Stdio.write_out(count_file(args[0])?)?
+}
