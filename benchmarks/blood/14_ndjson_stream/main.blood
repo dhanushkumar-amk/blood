@@ -1,0 +1,121 @@
+namespace b14_ndjson_stream
+
+@derive(std.Json)
+pub struct User {
+    id: u64
+    name: str
+    email: str
+    role: str
+    active: bool
+    balance_cents: i64
+    score: u64
+}
+
+@derive(std.Json)
+pub struct Summary {
+    total: u64
+    active_count: u64
+    admin_count: u64
+    active_balance_cents: i64
+    top_ids: Vec<u64>
+}
+
+@derive(Copy)
+pub struct Entry {
+    bal: i64
+    id: u64
+}
+
+priv fn process_line(
+    line: [u8],
+    mut total: u64,
+    mut active_count: u64,
+    mut admin_count: u64,
+    mut active_balance_cents: i64,
+    mut top: Vec<Entry>,
+) fails { std.json.Bad } {
+    if line.len() == 0 { return }
+    let u = std.json.decode_bytes<User>(line)?
+    total += 1
+    if u.role == "admin" {
+        admin_count += 1
+    }
+    if u.active {
+        active_count += 1
+        active_balance_cents += u.balance_cents
+        if top.len() < 5 || u.balance_cents > top[4].bal || (u.balance_cents == top[4].bal && u.id < top[4].id) {
+            top.push(Entry { bal: u.balance_cents, id: u.id })
+            top.sort_by { a, b =>
+                match b.bal.cmp(a.bal) {
+                    .Equal => a.id.cmp(b.id)
+                    o => o
+                }
+            }
+            if top.len() > 5 {
+                let _ = try top.pop()
+            }
+        }
+    }
+}
+
+priv fn run_ndjson(path: str) -> str needs { std.os.Libc } fails { std.os.Errno, std.json.Bad } {
+    let fd = std.os.open(path, std.os.O_RDONLY, 0u32)?
+    defer std.os.close_quiet(move fd)
+
+    let buf = std.bytes.Bytes.with_capacity(1048576)
+    let carry: Vec<u8> = []
+    let total: u64 = 0
+    let active_count: u64 = 0
+    let admin_count: u64 = 0
+    let active_balance_cents: i64 = 0
+    let top: Vec<Entry> = Vec.with_capacity<Entry>(6)
+
+    loop {
+        buf.clear()
+        let n = buf.read_from_fd_upto(fd, 1048576u64)?
+        if n == 0 { break }
+        let data = buf.view_of()
+        let at: u64 = 0
+        while at < n {
+            let nl = std.bytes.find_byte(data, at, n, '\n')
+            if nl == n {
+                carry.push_bytes(data[at..n])
+                break
+            }
+            let end = if nl > at && data[nl - 1] == '\r' { nl - 1 } else { nl }
+            if carry.len() > 0 {
+                carry.push_bytes(data[at..end])
+                process_line(carry.view_of(), mut total, mut active_count, mut admin_count, mut active_balance_cents, mut top)?
+                carry.clear()
+            } else {
+                process_line(data[at..end], mut total, mut active_count, mut admin_count, mut active_balance_cents, mut top)?
+            }
+            at = nl + 1
+        }
+    }
+    if carry.len() > 0 {
+        process_line(carry.view_of(), mut total, mut active_count, mut admin_count, mut active_balance_cents, mut top)?
+    }
+
+    let top_ids: Vec<u64> = Vec.with_capacity<u64>(5)
+    for i in 0..top.len() {
+        top_ids.push(top[i].id)
+    }
+    let summary = Summary {
+        total,
+        active_count,
+        admin_count,
+        active_balance_cents,
+        top_ids,
+    }
+    "${std.json.encode(summary)}\n"
+}
+
+pub fn main() needs { std.os.Libc, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.json.Bad } {
+    let args = std.os.args()
+    if args.len() == 0 {
+        std.sys.Stdio.eprintln("usage: b14_ndjson_stream <ndjson>")
+        return
+    }
+    std.sys.Stdio.write_out(run_ndjson(args[0])?)?
+}

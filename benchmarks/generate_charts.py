@@ -104,6 +104,7 @@ def main():
     r1 = load_json("results.json")
     r2 = load_json("results_round2.json")
     r3 = load_json("results_round3.json")
+    r4 = load_json("results_round4.json")
 
     # 1) Round 1 classic runtime
     r1_labels = [
@@ -191,7 +192,32 @@ def main():
         fmt="{:.4f}",
     )
 
-    # 4) Compile time across Round 1 + Round 2
+    # 4) Round 4: tightened memchr comparisons + 500 MiB streaming NDJSON
+    r4_groups = [
+        ("08 CSV (non-validating)", [
+            r4["workloads"]["08_csv_memchr"]["results"]["blood"]["time_median_s"],
+            r4["workloads"]["08_csv_memchr"]["results"]["rust_memchr"]["time_median_s"],
+        ]),
+        ("11 HTTP (non-validating)", [
+            r4["workloads"]["11_http_memchr"]["results"]["blood"]["time_median_s"],
+            r4["workloads"]["11_http_memchr"]["results"]["rust_memchr"]["time_median_s"],
+        ]),
+        ("14 NDJSON 500 MiB (3.87M)", [
+            r4["workloads"]["14_ndjson_stream"]["results"]["blood"]["time_median_s"],
+            r4["workloads"]["14_ndjson_stream"]["results"]["rust_memchr"]["time_median_s"],
+        ]),
+    ]
+    render_grouped_bars(
+        "runtime_round4_fairness.svg",
+        "Round 4: Tightened memchr Parity & 500 MiB Streaming NDJSON",
+        "Non-validating memchr 2.8.4 (08, 11) and streaming serde_json 1.0.158 vs @derive(std.Json) (14) · 10 interleaved runs",
+        r4_groups,
+        ["Blood 0.0.28", "Rust (idiomatic crate)"],
+        unit="s",
+        fmt="{:.4f}",
+    )
+
+    # 5) Compile time across Round 1 + Round 2
     comp_items = [
         ("01 Primes",   r1["builds"]["01_primes"]),
         ("02 MatMul",   r1["builds"]["02_matmul"]),

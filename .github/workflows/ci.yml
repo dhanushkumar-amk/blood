@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  blood-projects:
+    name: Test, check & lint Blood projects
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Clang and LLD
+        run: sudo apt-get update && sudo apt-get install -y clang lld curl
+
+      - name: Install Blood
+        run: |
+          curl -fsSL https://blood-lang.org/install.sh | sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+
+      - name: Show Blood version
+        run: blood --version
+
+      - name: Verify all 10 beginner projects and logstats CLI
+        run: |
+          for dir in [0-9][0-9]_* logstats; do
+            echo "=== $dir ==="
+            (cd "$dir" && blood check --no-color && blood lint --no-color && blood test --no-color)
+          done
+
+      - name: Run 06_multiplication_table and logstats smoke test
+        run: |
+          (cd 06_multiplication_table && blood run --no-color)
+          (cd logstats && blood run --no-color -- -m /api/checkout -s /dev/null)
+
+  benchmark-scripts:
+    name: Validate benchmark scripts & charts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate bash runner syntax
+        run: bash -n benchmarks/run_benchmarks.sh
+
+      - name: Validate chart generator and SVG XML
+        run: |
+          python3 benchmarks/generate_charts.py
+          python3 - << 'PY'
+          import glob, xml.etree.ElementTree as ET
+          files = sorted(glob.glob("benchmarks/charts/*.svg"))
+          assert files, "No SVG charts generated"
+          for f in files:
+              ET.parse(f)
+          print(f"Validated {len(files)} SVG charts")
+          PY
+
+      - name: Check idiomatic Rust benchmark crate compiles
+        run: cargo check --manifest-path benchmarks/rust_idiomatic/Cargo.toml

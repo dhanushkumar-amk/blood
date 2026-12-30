@@ -1,10 +1,13 @@
-# Blood vs Rust Benchmarks (13 Workloads + Idiomatic Rust Crates)
+# Blood vs Rust Benchmarks (14 Workloads + Idiomatic Rust Crates)
 
 Matching implementations in **Blood `0.0.28`** and **Rust `1.101.0`**, run on the **same OS** (WSL 2 Ubuntu 24.04.3 LTS) with **interleaved execution** (1 warmup + 10 timed runs per binary, rotating execution order each iteration). Every comparison verified **byte-for-byte identical output**.
 
 - **Round 1 (`01..06`):** Classic compute, sorting, memory, allocation, and multi-core workloads — [`results.json`](results.json)
 - **Round 2 (`07..11`):** Real-world workloads (SipHash word frequency, CSV ETL, log analyzer, SHA-256, HTTP/1.1 parser) — [`results_round2.json`](results_round2.json)
 - **Round 3 (`08/09/11` crates + `12` JSON + `13` TCP):** Idiomatic Cargo Rust (`csv`, `memchr`, `httparse`, `serde_json`), Blood `@derive(std.Json)`, and 4-client loopback TCP echo — [`results_round3.json`](results_round3.json)
+- **Round 4 (`08/11` `memchr` parity + `14` 500 MiB NDJSON):** Tightened apples-to-apples non-validating `memchr` comparisons and **500 MiB / 3.87M-record streaming NDJSON** — [`results_round4.json`](results_round4.json)
+
+![Round 4 Fairness and 500 MiB NDJSON](charts/runtime_round4_fairness.svg)
 
 ![Round 2 Real-World Workloads](charts/runtime_round2_realworld.svg)
 
@@ -139,7 +142,29 @@ Verified outputs:
 
 ---
 
+## Round 4 — Tightened `memchr` Parity & 500 MiB Streaming NDJSON
+
+Fresh head-to-head interleaved runs (1 warmup + 10 timed runs):
+
+| Comparison | Rust Crate | Config | Median | Min | Max | Peak RSS (Med) |
+|---|---|---|---:|---:|---:|---:|
+| **08_csv_memchr** (`82 MiB`, non-validating) | `memchr 2.8.4` | Blood | **0.1335 s** | **0.1223 s** | 0.1961 s | 2,816 KB |
+| | | Rust (`memchr`) | 0.1568 s | 0.1392 s | 0.2908 s | 3,072 KB |
+| **11_http_memchr** (`5M` reqs, non-validating) | `memchr 2.8.4` | Blood | **0.1754 s** | **0.1652 s** | 0.4569 s | 1,664 KB |
+| | | Rust (`memchr`) | 0.2598 s | 0.2111 s | 0.5648 s | 1,920 KB |
+| **14_ndjson_stream** (`500 MiB`, `3,871,262` records) | `serde_json 1.0.158` | Blood | **0.6250 s** | **0.4229 s** | 0.9171 s | **2,816 KB** |
+| | | Rust (`serde_json`) | 1.9758 s | 1.6293 s | 3.0746 s | 3,072 KB |
+
+Verified `14_ndjson_stream` output:
+`{"total":3871262,"active_count":2903446,"admin_count":645864,"active_balance_cents":5804313376587,"top_ids":[3466352,1826901,1206199,2363640,1178347]}`
+
+---
+
 ## Honest Analysis & Fairness Notes
+
+### What Round 4 proved
+- **Matching non-validating `memchr` narrowed the CSV and HTTP gaps:** Rust improved from `0.2632 s → 0.1568 s` on CSV (Blood `0.1335 s`, ~15% faster) and from `0.6166 s → 0.2598 s` on HTTP scanning (Blood `0.1754 s`, ~1.48× faster).
+- **Blood's `@derive(std.Json)` streamed 500 MiB of NDJSON ~3.16× faster than `serde_json`:** `0.6250 s` (~839 MB/s) vs `1.9758 s` (~265 MB/s) — both keeping peak RAM under **3.1 MB** (`2.8 MB` Blood, `3.1 MB` Rust)! Note that Blood's 23-byte inline SSO strings avoid heap allocations for short `name`/`role`/`email` fields on every single one of those 3.87 million records, whereas Rust's `String` allocates on the heap for each non-empty field (unless you borrow `&str` with zero-copy deserialization).
 
 ### What Round 3 proved
 1. **Adding `memchr` to Rust erased the entire log-analyzer gap (`09_log_vs_memchr`):** zero-dep Rust was `0.2292 s` vs Blood `0.1215 s`, but with **`memchr 2.8.4`** it dropped to **`0.1382 s` vs Blood `0.1333 s`** — a practical tie (3.6%).

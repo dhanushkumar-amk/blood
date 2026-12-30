@@ -16,7 +16,9 @@ Hands-on repo for learning **[Blood](https://github.com/anomalyco/blood)** (`v0.
 ├── 08_factorial/             # Factorial function (u64)
 ├── 09_reverse_string/        # UTF-8 safe reverse using chars() + Builder
 ├── 10_sum_and_max/           # Vec<i64> sum and Option<i64> max
-├── benchmarks/               # Blood 0.0.28 vs Rust 1.101.0 suite + results.json
+├── logstats/                 # Real Blood CLI (@derive(cli.Command), MemFs + property tests)
+├── .github/workflows/ci.yml  # GitHub Actions CI for all Blood projects, SVGs, and Rust crates
+├── benchmarks/               # Blood 0.0.28 vs Rust 1.101.0 (14 workloads + 6 SVG charts)
 │   ├── blood/                # 6 Blood benchmark projects
 │   ├── rust/                 # 6 matching Rust programs
 │   ├── gen_data.rs           # Deterministic 500 MiB text file generator
@@ -81,27 +83,38 @@ blood test --engine vm
 - `blood check`: **10/10 passed**
 - `blood lint`: **10/10 clean (`0` findings)**
 
-## Blood vs Rust Benchmark Summary (13 Workloads + Idiomatic Crates)
+## Real CLI Project: `logstats/`
+
+A working access-log analyzer CLI using `@derive(cli.Command)`, injected `needs`/`fails`/`provide` services (`MemFs` + `Stdio.Capture`), and an 8-seed property-based test (`std.Tape`):
+
+```sh
+cd logstats
+blood check && blood lint && blood test    # 3/3 passed (unit + MemFs + property)
+blood run -- -m /api/checkout path/to/access.log
+```
+
+## Blood vs Rust Benchmark Summary (14 Workloads + Idiomatic Crates)
 
 Tested on **WSL 2 Ubuntu 24.04.3 LTS** (`i3-1115G4`, 2C/4T, 3.7 GiB WSL RAM) with `blood 0.0.28` and `rustc 1.101.0` — 1 warmup + 10 interleaved runs per workload, identical outputs verified byte-for-byte.
+
+![Round 4 Fairness and 500 MiB NDJSON](benchmarks/charts/runtime_round4_fairness.svg)
 
 ![Round 2 Real-World Workloads](benchmarks/charts/runtime_round2_realworld.svg)
 
 ![Round 3 JSON and Loopback TCP Echo](benchmarks/charts/runtime_round3_apps.svg)
 
-### Highlights (Round 3 — Idiomatic Cargo Rust vs Blood)
+### Latest Highlights (Rounds 3 & 4)
 
-| Comparison | Blood Median | Rust (Idiomatic) Median | Peak RSS (Blood / Rust) | Stripped Bin (Blood / Rust) |
-|---|---:|---:|---:|---:|
-| **08_csv_vs_crate** (`82 MiB`, `csv 1.4.0`)† | **0.1673 s** | 0.2632 s | 2.8 MB / 3.1 MB | **171 KB** / 375 KB |
-| **09_log_vs_memchr** (`115 MiB`, `memchr 2.8.4`) | **0.1333 s** | 0.1382 s | 6.7 MB / 6.9 MB | **185 KB** / 346 KB |
-| **11_http_vs_crate** (`5M` reqs, `httparse 1.10.1`)† | **0.2207 s** | 0.6166 s | 1.7 MB / 1.9 MB | **137 KB** / 335 KB |
-| **12_json_roundtrip** (`33 MiB`, `serde_json 1.0.158`) | **0.0932 s** | 0.1717 s | **64.1 MB** / 84.5 MB | **222 KB** / 440 KB |
-| **13_tcp_echo** (`4` clients × `10k` × `128 B`, `std::net`) | **0.2108 s** | 0.2133 s | 2.3 MB / **2.2 MB** | 477 KB / **385 KB** |
+| Comparison | Blood Median | Rust (Idiomatic) Median | Peak RSS (Blood / Rust) |
+|---|---:|---:|---:|
+| **08_csv_memchr** (`82 MiB`, non-validating `memchr`) | **0.1335 s** | 0.1568 s | 2.8 MB / 3.1 MB |
+| **09_log_vs_memchr** (`115 MiB`, `memchr 2.8.4`) | **0.1333 s** | 0.1382 s | 6.7 MB / 6.9 MB |
+| **11_http_memchr** (`5M` reqs, non-validating `memchr`) | **0.1754 s** | 0.2598 s | 1.7 MB / 1.9 MB |
+| **12_json_roundtrip** (`33 MiB`, `serde_json 1.0.158`) | **0.0932 s** | 0.1717 s | **64.1 MB** / 84.5 MB |
+| **13_tcp_echo** (`4` clients × `10k` × `128 B`, `std::net`) | **0.2108 s** | 0.2133 s | 2.3 MB / **2.2 MB** |
+| **14_ndjson_stream** (`500 MiB`, `3.87M` lines, `serde_json`) | **0.6250 s** | 1.9758 s | **2.8 MB** / 3.1 MB |
 
-† *`csv` (RFC-4180) and `httparse` (RFC-7230) perform fuller validation than Blood's minimal delimiter scan; adding `memchr` closed almost the entire log-analyzer gap (`0.133 s` vs `0.138 s`).*
-
-See **[`benchmarks/README.md`](benchmarks/README.md)** for **all 13 workloads** (Rounds 1, 2, and 3), all 5 SVG charts, compile times, min/max, stripped vs unstripped binary sizes, exact flags, and honest fairness notes.
+See **[`benchmarks/README.md`](benchmarks/README.md)** for **all 14 workloads**, all 6 SVG charts, compile times, min/max, stripped vs unstripped binary sizes, exact flags, and honest fairness notes.
 
 To reproduce:
 

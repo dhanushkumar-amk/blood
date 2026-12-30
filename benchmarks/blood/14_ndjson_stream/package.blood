@@ -1,0 +1,6 @@
+Package {
+    name: "b14_ndjson_stream"
+    version: "0.1.0"
+    entry: "b14_ndjson_stream.main"
+    ffi: Ffi {}
+}
